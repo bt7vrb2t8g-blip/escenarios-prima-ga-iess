@@ -125,7 +125,6 @@ tr.def td.tot{background:#fbefc0}
 #fb .row b{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 #tz{max-width:620px}#tz td:last-child{width:9em}
 .optc{margin-top:14px;padding:12px 14px;border:1px solid #b9d3f0;background:#f2f8ff;border-radius:10px;font-size:14px}
-#mins{width:5em;font:600 14px "Open Sans",sans-serif;padding:2px 6px;border:1px solid var(--borde);border-radius:6px;text-align:right}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -272,12 +271,11 @@ function alfaUI(){
 }
 function optUI(){
   const e=st.e,o=OPT[e];
-  $("opt").innerHTML=`<div class="optc"><div><b>ALFA óptimo de este escenario</b>`+
+  $("opt").innerHTML=`<div class="optc"><div><b>ALFA óptimos (valores por defecto)</b>`+
    (o?`: ADG <b>${nf(o.al[0],1)}</b> · Salud <b>${nf(o.al[1],1)}</b> · SSC <b>${nf(o.al[2],1)}</b> · Riesgos <b>${nf(o.al[3],1)}</b>`:`: <span class="badge mal">no hay combinación que cumpla todo</span>`)+`</div>`+
-   `<p class="sub" style="margin:6px 0 0">Es la combinación que lleva más dinero a los fondos deficitarios (IVM, Salud y Campesino) en 2026-2030, con la condición de que cada administradora cubra su gasto real de 2024 y 2025, que ninguna quede bajo su prima técnica y que el sobrante de la ADG en 2026 sea de al menos <input id="mins" type="number" min="0" step="1" value="${st.minS}" aria-label="Sobrante mínimo de la ADG en millones"> millones. `+
-   (o?`Con ella los deficitarios reciben <b>USD ${nf(o.def/1e6,1)} M</b> en 2026-2030 y la ADG tiene un sobrante de USD ${nf(o.sob/1e6,1)} M en 2026. Los ALFA de Salud y SSC no cambian sus primas propuestas; se dejan los del Excel.`:"Baja el sobrante mínimo de la ADG.")+`</p>`+
-   (o&&st.a[e].some((v,i)=>Math.abs(v-o.al[i])>1e-9)?`<button class="pill" id="useopt" style="margin-top:8px">Volver al ALFA óptimo</button>`:"")+`</div>`;
-  $("mins").addEventListener("change",ev=>{const v=parseFloat(ev.target.value);if(!isNaN(v)&&v>=0){st.minS=v;for(const k of [1,2]){OPT[k]=optimo(k,v);if(OPT[k])st.a[k]=[...OPT[k].al]}alfaUI();draw()}});
+   `<p class="sub" style="margin:6px 0 0">Nota: son los ALFA que llevan más dinero a los fondos deficitarios (IVM, Salud y Campesino) en 2026-2030, garantizando que cada administradora cubra su gasto real de 2024 y 2025, que ninguna quede bajo su prima técnica y que la ADG mantenga un sobrante de al menos USD ${nf(st.minS,0)} M en 2026.`+
+   (o?` Con ellos los deficitarios reciben <b>USD ${nf(o.def/1e6,1)} M</b> en 2026-2030 y el sobrante de la ADG en 2026 es de <b>USD ${nf(o.sob/1e6,1)} M</b>.`:"")+`</p>`+
+   (o&&st.a[e].some((v,i)=>Math.abs(v-o.al[i])>1e-9)?`<button class="pill" id="useopt" style="margin-top:8px">Volver a los ALFA óptimos</button>`:"")+`</div>`;
   $("useopt")?.addEventListener("click",()=>{st.a[e]=[...o.al];alfaUI();draw()});
 }
 function draw(){
