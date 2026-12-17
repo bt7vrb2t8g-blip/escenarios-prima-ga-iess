@@ -1,0 +1,45 @@
+# Escenarios de la prima de gastos de administración (IESS)
+
+Este repositorio guarda los Excel finales de los dos escenarios y genera, a partir de ellos, el aplicativo interactivo que se publica en GitHub Pages.
+
+- **Escenario 1:** la prima de gastos de administración se mantiene en 0,80%.
+- **Escenario 2:** la prima baja a 0,60% y el 0,20% liberado va a los fondos deficitarios (IVM, Salud y Campesino).
+
+## Carpetas
+
+| Carpeta | Qué contiene |
+|---|---|
+| `excel/` | Los dos Excel finales. **Son la fuente de todos los datos del aplicativo.** |
+| `app/` | El diseño del aplicativo (`plantilla.html`) y el logo. |
+| `scripts/construir.py` | Lee los Excel y genera el aplicativo en `_site/`. |
+| `.github/workflows/pages.yml` | Cada vez que cambia algo en `main`, vuelve a generar el aplicativo y lo publica. |
+
+## Cómo actualizar un Excel
+
+1. Edita el Excel en tu computadora y **guárdalo desde Excel** (así se guardan los valores calculados).
+2. En GitHub, entra a la carpeta `excel/` → **Add file → Upload files**.
+3. Sube el archivo **con el mismo nombre** (`Calculos_GA_IESS_Escenario1.xlsx` o `Calculos_GA_IESS_Escenario2.xlsx`) y pulsa **Commit changes**.
+4. En unos 2 minutos el aplicativo se actualiza solo. Puedes seguir el avance en la pestaña **Actions**.
+
+Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` del repositorio clonado, hacer *commit* y *push*.
+
+## Qué toma el aplicativo de los Excel
+
+- % utilizado histórico de cada administradora (hojas ADG, SGSIF, SSC, SGRT, columna E).
+- Prima C.D. 101 de cada administradora (Parámetros, columna D) y prima MS (C21 de cada hoja).
+- ALFA de cada seguro con el que abre cada escenario (Parámetros, columna I "ALFA aplicado").
+- Masa salarial 2024-2030 (Parámetros, A27:B33).
+- Ingresos y gastos reales 2024-2025 (hoja Datos).
+- Porcentajes de reparto art. 6 (Resultados BH121:BH126), del excedente a Salud/SSC (Resultados L32:L33), del 0,20% liberado (Resultados O36:O38) y los ingresos base para los topes legales (Resultados AQ88, AQ90:AQ92).
+- Prima total de cada escenario (Parámetros B4 y B5).
+
+**Importante:** el aplicativo reproduce las fórmulas de los Excel en JavaScript. Si cambias **datos** o **parámetros**, el aplicativo se actualiza solo. Si cambias la **lógica** de una fórmula (por ejemplo, cómo se reparte el excedente), también hay que ajustar `app/plantilla.html`.
+
+## Generarlo en tu computadora (opcional)
+
+```
+pip install openpyxl
+python scripts/construir.py
+```
+
+Luego abre `_site/index.html` en el navegador.
