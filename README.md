@@ -41,7 +41,7 @@ Al abrir cada escenario, el aplicativo busca entre todas las combinaciones de AL
 
 - cada administradora cubre su gasto real de 2024 y 2025 con su prima propuesta;
 - ninguna queda por debajo de su prima técnica;
-- la ADG mantiene un sobrante de al menos 30 millones en 2026.
+- la ADG mantiene un sobrante de al menos 35 millones en 2026. Si ninguna combinación cumple todo, se muestra la de menor faltante y se indica qué administradora y año quedan descubiertos.
 
 Esa combinación se usa como valor inicial. Los ALFA de Salud y SSC se toman del Excel, porque no cambian sus primas propuestas.
 
