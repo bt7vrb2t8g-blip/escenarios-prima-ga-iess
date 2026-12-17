@@ -124,6 +124,8 @@ tr.def td.tot{background:#fbefc0}
 .stk .sa,.lg .sa::before{background:var(--azul)!important}.stk .so,.lg .so::before{background:var(--celeste)!important}.stk .sl,.lg .sl::before{background:var(--amarillo)!important}
 #fb .row b{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 #tz{max-width:620px}#tz td:last-child{width:9em}
+.optc{margin-top:14px;padding:12px 14px;border:1px solid #b9d3f0;background:#f2f8ff;border-radius:10px;font-size:14px}
+#mins{width:5em;font:600 14px "Open Sans",sans-serif;padding:2px 6px;border:1px solid var(--borde);border-radius:6px;text-align:right}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -146,6 +148,7 @@ tr.def td.tot{background:#fbefc0}
 <h2>ALFA por seguro</h2>
 <p class="sub">Prima técnica = (promedio + ALFA × desviación estándar del % utilizado 2015-2026) × prima C.D. 101.</p>
 <div class="grid g2" style="gap:0 28px" id="alfas"></div>
+<div class="opt" id="opt"></div>
 </div>
 
 <h2 class="section-t">Prima propuesta por administradora</h2>
@@ -232,7 +235,28 @@ function model(D,esc,al){
 const NAMES={ADG:"ADG",SGSIF:"Salud",SSC:"SSC",SGRT:"Riesgos"};
 const FN={IVM:"IVM",SGSIF:"Salud (SGSIF)",SGRT:"Riesgos (SGRT)",CES:"Cesantía",DES:"Desempleo",SSC:"Campesino (SSC)"};
 const DEF=__ALFAS__;
-const st={e:1,a:{1:[...DEF[1]],2:[...DEF[2]]}};
+const st={e:1,a:{1:[...DEF[1]],2:[...DEF[2]]},minS:30};
+// ALFA óptimo: más dinero a los fondos deficitarios (IVM, Salud, Campesino) en 2026-2030,
+// con la condición de que cada administradora cubra su gasto real 2024-2025, que ninguna quede
+// bajo su prima técnica y que el sobrante de la ADG en 2026 sea al menos minS millones.
+function optimo(e,minS){
+  let best=null;const base=DEF[e];
+  for(let ia=0;ia<=40;ia++)for(let ir=0;ir<=40;ir++){
+    const al=[ia/10,base[1],base[2],ir/10],m=model(D,e,al);
+    if(!m.AE.every((x,i)=>x+1e-9>=m.W[i]))continue;
+    const bt=m.yr.filter(y=>y.bt),minH=Math.min(...bt.flatMap(y=>y.bt.map(b=>b.h)));
+    if(minH<0)continue;
+    const fut=m.yr.filter(y=>y.y>=2026);
+    if(fut[0].nu[0]<minS*1e6)continue;
+    const def=fut.reduce((s,y)=>s+y.tot[0]+y.tot[1]+y.tot[5],0);
+    const dist=Math.abs(al[0]-base[0])+Math.abs(al[3]-base[3]);
+    const c={al,def,minH,dist,sob:fut[0].nu[0],T:fut.reduce((s,y)=>s+y.T,0)};
+    if(!best||c.def>best.def+1||(Math.abs(c.def-best.def)<=1&&(c.dist<best.dist||(c.dist==best.dist&&c.minH>best.minH))))best=c;
+  }
+  return best;
+}
+const OPT={1:optimo(1,st.minS),2:optimo(2,st.minS)};
+for(const e of [1,2])if(OPT[e])st.a[e]=[...OPT[e].al];
 const $=i=>document.getElementById(i);
 const nf=(x,d)=>x.toLocaleString("es-EC",{minimumFractionDigits:d,maximumFractionDigits:d});
 const M=x=>nf(x/1e6,2);
@@ -246,7 +270,18 @@ function alfaUI(){
     $("n"+i).addEventListener("input",e=>{const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){st.a[st.e][i]=v;$("r"+i).value=Math.min(4,v);draw()}});
   });
 }
+function optUI(){
+  const e=st.e,o=OPT[e];
+  $("opt").innerHTML=`<div class="optc"><div><b>ALFA óptimo de este escenario</b>`+
+   (o?`: ADG <b>${nf(o.al[0],1)}</b> · Salud <b>${nf(o.al[1],1)}</b> · SSC <b>${nf(o.al[2],1)}</b> · Riesgos <b>${nf(o.al[3],1)}</b>`:`: <span class="badge mal">no hay combinación que cumpla todo</span>`)+`</div>`+
+   `<p class="sub" style="margin:6px 0 0">Es la combinación que lleva más dinero a los fondos deficitarios (IVM, Salud y Campesino) en 2026-2030, con la condición de que cada administradora cubra su gasto real de 2024 y 2025, que ninguna quede bajo su prima técnica y que el sobrante de la ADG en 2026 sea de al menos <input id="mins" type="number" min="0" step="1" value="${st.minS}" aria-label="Sobrante mínimo de la ADG en millones"> millones. `+
+   (o?`Con ella los deficitarios reciben <b>USD ${nf(o.def/1e6,1)} M</b> en 2026-2030 y la ADG tiene un sobrante de USD ${nf(o.sob/1e6,1)} M en 2026. Los ALFA de Salud y SSC no cambian sus primas propuestas; se dejan los del Excel.`:"Baja el sobrante mínimo de la ADG.")+`</p>`+
+   (o&&st.a[e].some((v,i)=>Math.abs(v-o.al[i])>1e-9)?`<button class="pill" id="useopt" style="margin-top:8px">Volver al ALFA óptimo</button>`:"")+`</div>`;
+  $("mins").addEventListener("change",ev=>{const v=parseFloat(ev.target.value);if(!isNaN(v)&&v>=0){st.minS=v;for(const k of [1,2]){OPT[k]=optimo(k,v);if(OPT[k])st.a[k]=[...OPT[k].al]}alfaUI();draw()}});
+  $("useopt")?.addEventListener("click",()=>{st.a[e]=[...o.al];alfaUI();draw()});
+}
 function draw(){
+  optUI();
   const e=st.e,m=model(D,e,st.a[e]);
   const tot=e==2?D.B5:D.B4;
   const fut=m.yr.filter(y=>y.y>=2026),T5=fut.reduce((s,y)=>s+y.T,0);

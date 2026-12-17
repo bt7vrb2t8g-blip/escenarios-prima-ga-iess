@@ -35,6 +35,16 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 
 **Importante:** el aplicativo reproduce las fórmulas de los Excel en JavaScript. Si cambias **datos** o **parámetros**, el aplicativo se actualiza solo. Si cambias la **lógica** de una fórmula (por ejemplo, cómo se reparte el excedente), también hay que ajustar `app/plantilla.html`.
 
+## ALFA óptimo
+
+Al abrir cada escenario, el aplicativo busca entre todas las combinaciones de ALFA de la ADG y de Riesgos (de 0 a 4, con un decimal) la que lleva **más dinero a los fondos deficitarios** (IVM, Salud y Campesino) en 2026-2030, con estas condiciones:
+
+- cada administradora cubre su gasto real de 2024 y 2025 con su prima propuesta;
+- ninguna queda por debajo de su prima técnica;
+- el sobrante de la ADG en 2026 es de al menos el monto que se escribe en el aplicativo (30 millones por defecto).
+
+Esa combinación se usa como valor inicial. Los ALFA de Salud y SSC se toman del Excel, porque no cambian sus primas propuestas.
+
 ## Generarlo en tu computadora (opcional)
 
 ```
