@@ -77,7 +77,6 @@ def leer():
     anterior = [num(r[c].value, f"{n2} > Resultados!{c}") for c in ("AQ88", "AQ90", "AQ91", "AQ92")]
     BH = [num(r[f"BH{f}"].value, f"{n2} > Resultados!BH{f}") for f in range(121, 127)]
     O = [num(r[f"O{f}"].value, f"{n2} > Resultados!O{f}") for f in (36, 37, 38)]
-    L = [num(r[f"L{f}"].value, f"{n2} > Resultados!L{f}") for f in (32, 33)]
 
     # Ingresos y gastos reales (hoja Datos) de los años con dato real después de 2023
     d = wb2["Datos"]
@@ -90,7 +89,7 @@ def leer():
 
     datos = {
         "E": E, "years": years, "primaMS": prima, "MS": MS, "anterior": anterior,
-        "BH": BH, "O": O, "L": L, "actual": actual, "cd682": cd682, "gasto": gasto, "ingreso": ingreso,
+        "BH": BH, "O": O, "actual": actual, "cd682": cd682, "gasto": gasto, "ingreso": ingreso,
         "B4": num(p["B4"].value, f"{n2} > Parámetros!B4"),
         "B5": num(p["B5"].value, f"{n2} > Parámetros!B5"),
     }
