@@ -33,7 +33,7 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 - Porcentajes de reparto art. 6 (Resultados BH121:BH126), del excedente a Salud/SSC (Resultados L32:L33), del 0,20% liberado (Resultados O36:O38) y los ingresos base para los topes legales (Resultados AQ88, AQ90:AQ92).
 - Prima total de cada escenario (Parámetros B4 y B5).
 
-**Primas del escenario 1:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo repite el proceso de la resolución con datos 2015-2026 (promedio + 3 desviaciones estándar, y el sobrante a Salud y SSC 88,05% / 11,95%) y comprueba que con 2 decimales da las mismas primas. La comprobación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados AQ91 y AQ92.
+**Primas del escenario 1:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo repite el proceso de la resolución con datos 2015-2026 (promedio + 3 desviaciones estándar, y el sobrante a Salud y SSC 88,05% / 11,95%) y lo compara: el resultado es muy cercano a la C.D. 682. El dato de 2026 es de enero a noviembre, llevado a 12 meses. La comprobación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados AQ91 y AQ92.
 
 **Reparto en el escenario 2:** lo que sobra de la ADG y Riesgos, menos el 0,20% liberado, se reparte a Salud y SSC 88,05% / 11,95%. Si después de liberar el 0,20% el resultado es negativo, el recorte lo asume SSC y Salud conserva su prima C.D. 101 (0,080%). La misma regla está en el Excel del escenario 2 (Resultados AB66:AB67).
 
