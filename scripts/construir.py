@@ -1,8 +1,6 @@
-"""Genera el aplicativo (_site/index.html) a partir de los Excel finales.
+"""Genera el aplicativo (_site/index.html) a partir del Excel final.
 
-Lee los datos de entrada y los ALFA de:
-  excel/Calculos_GA_IESS_Escenario1.xlsx
-  excel/Calculos_GA_IESS_Escenario2.xlsx
+Lee los datos de entrada y los ALFA de excel/Calculos_GA_IESS_Escenario1.xlsx
 y los inserta en app/plantilla.html.
 
 Uso:  python scripts/construir.py
@@ -14,13 +12,13 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 RAIZ = Path(__file__).resolve().parent.parent
-EXCEL1 = RAIZ / "excel" / "Calculos_GA_IESS_Escenario1.xlsx"
-EXCEL2 = RAIZ / "excel" / "Calculos_GA_IESS_Escenario2.xlsx"
+EXCEL = RAIZ / "excel" / "Calculos_GA_IESS_Escenario1.xlsx"
 PLANTILLA = RAIZ / "app" / "plantilla.html"
 SALIDA = RAIZ / "_site"
 
 ADM = ["ADG", "SGSIF", "SSC", "SGRT"]          # hojas de cada administradora
 FILA_PARAM = {"ADG": 9, "SGSIF": 10, "SSC": 11, "SGRT": 12}  # filas en Parámetros
+ULTIMO_ANIO = 2025                             # último año que entra en el promedio (B25 y B26 de cada hoja)
 
 
 def num(v, donde):
@@ -45,56 +43,51 @@ def alfas(wb, archivo):
 
 
 def leer():
-    wb1 = load_workbook(EXCEL1, data_only=True)
-    wb2 = load_workbook(EXCEL2, data_only=True)
-    p = wb2["Parámetros"]
-    r = hoja_resultados(wb2)
-    n2 = EXCEL2.name
+    wb = load_workbook(EXCEL, data_only=True)
+    p = wb["Parámetros"]
+    r = hoja_resultados(wb)
+    n = EXCEL.name
 
-    # % utilizado histórico de cada administradora (columna E, filas 5 a 16 = 2015-2026)
+    # % utilizado histórico de cada administradora (columna E, 2015 a ULTIMO_ANIO)
     years, E = [], {}
     for a in ADM:
-        ws = wb2[a]
-        filas = [f for f in range(5, 40) if isinstance(ws[f"A{f}"].value, int)]
+        ws = wb[a]
+        filas = [f for f in range(5, 40) if isinstance(ws[f"A{f}"].value, int) and ws[f"A{f}"].value <= ULTIMO_ANIO]
         ys = [ws[f"A{f}"].value for f in filas]
         if not years:
             years = ys
-        E[a] = [num(ws[f"E{f}"].value, f"{n2} > {a}!E{f}") for f in filas]
+        E[a] = [num(ws[f"E{f}"].value, f"{n} > {a}!E{f}") for f in filas]
 
-    prima = {a: num(wb2[a]["C21"].value, f"{n2} > {a}!C21") for a in ADM}
-    actual = [num(p[f"D{FILA_PARAM[a]}"].value, f"{n2} > Parámetros!D{FILA_PARAM[a]}") for a in ADM]
+    prima = {a: num(wb[a]["C21"].value, f"{n} > {a}!C21") for a in ADM}
+    actual = [num(p[f"D{FILA_PARAM[a]}"].value, f"{n} > Parámetros!D{FILA_PARAM[a]}") for a in ADM]
 
-    # Primas de la C.D. 682: son las del escenario 1
-    p1 = wb1["Parámetros"]
-    cd682 = [num(p1[f"F{FILA_PARAM[a]}"].value, f"{EXCEL1.name} > Parámetros!F{FILA_PARAM[a]}") for a in ADM]
+    # Primas de la C.D. 682: son las primas propuestas
+    cd682 = [num(p[f"F{FILA_PARAM[a]}"].value, f"{n} > Parámetros!F{FILA_PARAM[a]}") for a in ADM]
 
     MS = {}
     for f in range(27, 45):
         y = p[f"A{f}"].value
         if isinstance(y, int):
-            MS[str(y)] = num(p[f"B{f}"].value, f"{n2} > Parámetros!B{f}")
+            MS[str(y)] = num(p[f"B{f}"].value, f"{n} > Parámetros!B{f}")
 
-    anterior = [num(r[c].value, f"{n2} > Resultados!{c}") for c in ("AQ88", "AQ90", "AQ91", "AQ92")]
-    BH = [num(r[f"BH{f}"].value, f"{n2} > Resultados!BH{f}") for f in range(121, 127)]
-    O = [num(r[f"O{f}"].value, f"{n2} > Resultados!O{f}") for f in (36, 37, 38)]
+    anterior = [num(r[c].value, f"{n} > Resultados!{c}") for c in ("AQ88", "AQ90", "AQ91", "AQ92")]
+    BH = [num(r[f"BH{f}"].value, f"{n} > Resultados!BH{f}") for f in range(121, 127)]
 
     # Ingresos y gastos reales (hoja Datos) de los años con dato real después de 2023
-    d = wb2["Datos"]
+    d = wb["Datos"]
     gasto, ingreso = {}, {}
     for f in range(5, 60):
         y = d[f"A{f}"].value
         if isinstance(y, int) and 2024 <= y <= 2025:
-            ingreso[str(y)] = [num(d.cell(f, 2 + 2 * i).value, f"{n2} > Datos fila {f}") for i in range(4)]
-            gasto[str(y)] = [num(d.cell(f, 3 + 2 * i).value, f"{n2} > Datos fila {f}") for i in range(4)]
+            ingreso[str(y)] = [num(d.cell(f, 2 + 2 * i).value, f"{n} > Datos fila {f}") for i in range(4)]
+            gasto[str(y)] = [num(d.cell(f, 3 + 2 * i).value, f"{n} > Datos fila {f}") for i in range(4)]
 
     datos = {
         "E": E, "years": years, "primaMS": prima, "MS": MS, "anterior": anterior,
-        "BH": BH, "O": O, "actual": actual, "cd682": cd682, "gasto": gasto, "ingreso": ingreso,
-        "B4": num(p["B4"].value, f"{n2} > Parámetros!B4"),
-        "B5": num(p["B5"].value, f"{n2} > Parámetros!B5"),
+        "BH": BH, "actual": actual, "cd682": cd682, "gasto": gasto, "ingreso": ingreso,
+        "B4": num(p["B4"].value, f"{n} > Parámetros!B4"),
     }
-    defs = {"1": alfas(wb1, EXCEL1.name), "2": alfas(wb2, n2)}
-    return datos, defs
+    return datos, alfas(wb, n)
 
 
 def main():
@@ -108,7 +101,7 @@ def main():
     (SALIDA / "index.html").write_text(html, encoding="utf-8")
     (SALIDA / "datos.json").write_text(json.dumps({"datos": datos, "alfas": defs}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("Aplicativo generado en", SALIDA / "index.html")
-    print("ALFA escenario 1:", defs["1"], "| escenario 2:", defs["2"])
+    print("ALFA:", defs)
 
 
 if __name__ == "__main__":
