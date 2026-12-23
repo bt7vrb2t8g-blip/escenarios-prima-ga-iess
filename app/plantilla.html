@@ -208,7 +208,9 @@ function model(D,esc,al){
   const V=D.actual,W=st.map(x=>x.W),X=W.map((w,i)=>w-V[i]);
   const lib=esc==2?D.B4-D.B5:0;
   const Z=-(X[0]+X[3])-lib;
-  const AB=[rn(Z*D.L[0],5),rn(Z*D.L[1],5)];
+  // Escenario 2: si falta prima (Z<0), el recorte lo asume SSC y Salud conserva su prima C.D. 101
+  const corteSSC=lib>0&&rn(Z,5)<0;
+  const AB=corteSSC?[0,rn(Z,5)]:[rn(Z*D.L[0],5),rn(Z*D.L[1],5)];
   const AE=[W[0],V[1]+AB[0],V[2]+AB[1],W[3]];
   const FP=[null,0.0516,0.007,0.0038];
   const years=Object.keys(D.MS).map(Number);
@@ -227,22 +229,23 @@ function model(D,esc,al){
     let bt=null;
     if(D.gasto[y]){bt=ADM.map((k,i)=>{const g=D.gasto[y][i],p=ga_p[i].ga,o=r2(st[i].oos*ms);return {g,p,h:p-g,u:g/p,ok:p>=g,o,ook:o>=g}})}
     return {y,ms,ga_a:ga_a.map(x=>x.ga),ga_p:ga_p.map(x=>x.ga),cap:ga_p.map(x=>x.ga<x.adm-1e-6),util,nu,fromADG,own,L,tot,T:tot.reduce((s,x)=>s+x,0),bt}});
-  return {st,V,W,X,Z,AB,AE,yr,lib};
+  return {st,V,W,X,Z,AB,AE,yr,lib,corteSSC};
 }
 
 
 const NAMES={ADG:"ADG",SGSIF:"Salud",SSC:"SSC",SGRT:"Riesgos"};
 const FN={IVM:"IVM",SGSIF:"Salud (SGSIF)",SGRT:"Riesgos (SGRT)",CES:"Cesantía",DES:"Desempleo",SSC:"Campesino (SSC)"};
 const DEF=__ALFAS__;
-const st={e:1,a:{1:[...DEF[1]],2:[...DEF[2]]},minS:35};
+const st={e:1,a:{1:[...DEF[1]],2:[...DEF[2]]},minS:{1:35,2:30},paso:{1:0.1,2:0.05}};
 // ALFA óptimo: más dinero a los fondos deficitarios (IVM, Salud, Campesino) en 2026-2030,
 // con la condición de que cada administradora cubra su gasto real 2024-2025, que ninguna quede
 // bajo su prima técnica y que el sobrante de la ADG en 2026 sea al menos minS millones.
-function optimo(e,minS){
+function optimo(e,minS,paso){
   // 1) combinaciones que cumplen todo; 2) si ninguna cumple, la de menor faltante en el backtesting
   let best=null;const base=DEF[e];
-  for(let ia=0;ia<=40;ia++)for(let ir=0;ir<=40;ir++){
-    const al=[ia/10,base[1],base[2],ir/10],m=model(D,e,al);
+  const n=Math.round(4/paso),q=i=>Math.round(i*paso*100)/100;
+  for(let ia=0;ia<=n;ia++)for(let ir=0;ir<=n;ir++){
+    const al=[q(ia),base[1],base[2],q(ir)],m=model(D,e,al);
     if(!m.AE.every((x,i)=>x+1e-9>=m.W[i]))continue;
     const fut=m.yr.filter(y=>y.y>=2026);
     if(fut[0].nu[0]<minS*1e6)continue;
@@ -260,16 +263,17 @@ function optimo(e,minS){
   }
   return best;
 }
-const OPT={1:optimo(1,st.minS),2:optimo(2,st.minS)};
+const OPT={1:optimo(1,st.minS[1],st.paso[1]),2:optimo(2,st.minS[2],st.paso[2])};
 for(const e of [1,2])if(OPT[e])st.a[e]=[...OPT[e].al];
 const $=i=>document.getElementById(i);
 const nf=(x,d)=>x.toLocaleString("es-EC",{minimumFractionDigits:d,maximumFractionDigits:d});
+const A=x=>x.toLocaleString("es-EC",{minimumFractionDigits:1,maximumFractionDigits:2});
 const M=x=>nf(x/1e6,2);
 const P=x=>nf(x*100,3)+"%";
 const yl=y=>y<2026?y+" (real)":String(y);
 
 function alfaUI(){
-  $("alfas").innerHTML=ADM.map((k,i)=>`<div class="fila"><label for="r${i}">${NAMES[k]}</label><input type="range" id="r${i}" min="0" max="4" step="0.1" value="${st.a[st.e][i]}" aria-label="ALFA ${NAMES[k]}"><input type="number" id="n${i}" min="0" max="6" step="0.1" value="${st.a[st.e][i]}" aria-label="ALFA ${NAMES[k]} (número)"></div>`).join("");
+  $("alfas").innerHTML=ADM.map((k,i)=>`<div class="fila"><label for="r${i}">${NAMES[k]}</label><input type="range" id="r${i}" min="0" max="4" step="${st.paso[st.e]}" value="${st.a[st.e][i]}" aria-label="ALFA ${NAMES[k]}"><input type="number" id="n${i}" min="0" max="6" step="${st.paso[st.e]}" value="${st.a[st.e][i]}" aria-label="ALFA ${NAMES[k]} (número)"></div>`).join("");
   ADM.forEach((k,i)=>{
     $("r"+i).addEventListener("input",e=>{st.a[st.e][i]=+e.target.value;$("n"+i).value=e.target.value;draw()});
     $("n"+i).addEventListener("input",e=>{const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){st.a[st.e][i]=v;$("r"+i).value=Math.min(4,v);draw()}});
@@ -278,9 +282,9 @@ function alfaUI(){
 function optUI(){
   const e=st.e,o=OPT[e];
   $("opt").innerHTML=`<div class="optc"><div><b>ALFA óptimos (valores por defecto)</b>`+
-   (o?`: ADG <b>${nf(o.al[0],1)}</b> · Salud <b>${nf(o.al[1],1)}</b> · SSC <b>${nf(o.al[2],1)}</b> · Riesgos <b>${nf(o.al[3],1)}</b>`:`: <span class="badge mal">no hay combinación que cumpla todo</span>`)+`</div>`+
-   `<p class="sub" style="margin:6px 0 0">Nota: son los ALFA que llevan más dinero a los fondos deficitarios (IVM, Salud y Campesino) en 2026-2030, con estas condiciones: la ADG mantiene un sobrante de al menos USD ${nf(st.minS,0)} M en 2026, ninguna administradora queda bajo su prima técnica y cada una cubre su gasto real de 2024 y 2025.`+
-   (o&&o.fal.length?` <span class="badge mal">Con el mínimo de USD ${nf(st.minS,0)} M para la ADG no existe una combinación que cubra todo: esta es la de menor faltante (${o.fal.map(f=>`${NAMES[f.k]} ${f.y}: faltan USD ${nf(f.v/1e6,1)} M`).join("; ")}).</span>`:"")+
+   (o?`: ADG <b>${A(o.al[0])}</b> · Salud <b>${A(o.al[1])}</b> · SSC <b>${A(o.al[2])}</b> · Riesgos <b>${A(o.al[3])}</b>`:`: <span class="badge mal">no hay combinación que cumpla todo</span>`)+`</div>`+
+   `<p class="sub" style="margin:6px 0 0">Nota: son los ALFA que llevan más dinero a los fondos deficitarios (IVM, Salud y Campesino) en 2026-2030, con estas condiciones: la ADG mantiene un sobrante de al menos USD ${nf(st.minS[e],0)} M en 2026, ninguna administradora queda bajo su prima técnica y cada una cubre su gasto real de 2024 y 2025.`+
+   (o&&o.fal.length?` <span class="badge mal">Con el mínimo de USD ${nf(st.minS[e],0)} M para la ADG no existe una combinación que cubra todo: esta es la de menor faltante (${o.fal.map(f=>`${NAMES[f.k]} ${f.y}: faltan USD ${nf(f.v/1e6,1)} M`).join("; ")}).</span>`:"")+
    (o?` Con ellos los deficitarios reciben <b>USD ${nf(o.def/1e6,1)} M</b> en 2026-2030 y el sobrante de la ADG en 2026 es de <b>USD ${nf(o.sob/1e6,1)} M</b>.`:"")+`</p>`+
    (o&&st.a[e].some((v,i)=>Math.abs(v-o.al[i])>1e-9)?`<button class="pill" id="useopt" style="margin-top:8px">Volver a los ALFA óptimos</button>`:"")+`</div>`;
   $("useopt")?.addEventListener("click",()=>{st.a[e]=[...o.al];alfaUI();draw()});
@@ -296,11 +300,11 @@ function draw(){
   const fits=tec<=tot+1e-12;
   // 1
   const below=ADM.filter((k,i)=>m.AE[i]+1e-9<m.W[i]).map(k=>NAMES[k]);
-  $("s1n").innerHTML=`Lo que sobra de la ADG y Riesgos${e==2?", menos el 0,20% liberado,":""} se reparte a Salud y SSC (88,05% / 11,95%). Total propuesto: <b>${P(m.AE.reduce((s,x)=>s+x,0))}</b> de ${P(tot)}. `+(below.length?`<span class="badge mal">${below.join(" y ")} queda${below.length>1?"n":""} por debajo de su prima técnica.</span>`:`<span class="badge ok">Todas las administradoras quedan en o sobre su prima técnica.</span>`);
+  $("s1n").innerHTML=`Lo que sobra de la ADG y Riesgos${e==2?", menos el 0,20% liberado,":""} ${m.corteSSC?"da negativo: ese recorte lo asume SSC, y Salud conserva su prima C.D. 101":"se reparte a Salud y SSC (88,05% / 11,95%)"}. Total propuesto: <b>${P(m.AE.reduce((s,x)=>s+x,0))}</b> de ${P(tot)}. `+(below.length?`<span class="badge mal">${below.join(" y ")} queda${below.length>1?"n":""} por debajo de su prima técnica.</span>`:`<span class="badge ok">Todas las administradoras quedan en o sobre su prima técnica.</span>`);
   const mx=Math.max(...m.V,...m.AE,...m.W);
   $("bars").innerHTML=ADM.map((k,i)=>`<div class="row"><b>${NAMES[k]}</b><div class="trk"><i style="width:${m.V[i]/mx*100}%"></i><i class="p" style="width:${Math.max(0,m.AE[i])/mx*100}%"></i><i class="t" style="width:${m.W[i]/mx*100}%"></i><em>C.D. 101: ${P(m.V[i])} · Propuesta: ${P(m.AE[i])} · Prima técnica: ${P(m.W[i])}</em></div></div>`).join("");
   $("tp").innerHTML=`<thead><tr><th>Administradora</th><th>ALFA</th><th>% utilizado prom.</th><th>Desv. est.</th><th>C.D. 101</th><th>Técnica</th><th>Propuesta final</th><th>Propuesta − C.D. 101</th></tr></thead><tbody>`+
-   ADM.map((k,i)=>`<tr><td>${NAMES[k]}</td><td>${nf(st.a[e][i],1)}</td><td>${nf(m.st[i].m*100,2)}%</td><td>${nf(m.st[i].s*100,2)}%</td><td>${P(m.V[i])}</td><td>${P(m.W[i])}</td><td><b>${P(m.AE[i])}</b></td><td class="${m.AE[i]-m.V[i]<-1e-9?"neg":m.AE[i]-m.V[i]>1e-9?"pos":""}">${P(m.AE[i]-m.V[i])}</td></tr>`).join("")+
+   ADM.map((k,i)=>`<tr><td>${NAMES[k]}</td><td>${A(st.a[e][i])}</td><td>${nf(m.st[i].m*100,2)}%</td><td>${nf(m.st[i].s*100,2)}%</td><td>${P(m.V[i])}</td><td>${P(m.W[i])}</td><td><b>${P(m.AE[i])}</b></td><td class="${m.AE[i]-m.V[i]<-1e-9?"neg":m.AE[i]-m.V[i]>1e-9?"pos":""}">${P(m.AE[i]-m.V[i])}</td></tr>`).join("")+
    `<tr class="fuerte"><td>Total</td><td></td><td></td><td></td><td>${P(m.V.reduce((s,x)=>s+x,0))}</td><td>${P(tec)}</td><td>${P(m.AE.reduce((s,x)=>s+x,0))}</td><td>${P(m.AE.reduce((s,x)=>s+x,0)-m.V.reduce((s,x)=>s+x,0))}</td></tr></tbody>`;
   {const sob=i=>m.V[i]-m.W[i];
    const r=(l,v,c="")=>`<tr class="${c}"><td>${l}</td><td class="${c.includes("fuerte")?(v<0?"neg":"pos"):""}">${v>=0&&c.includes("sig")?"+":""}${P(v)}</td></tr>`;
@@ -308,8 +312,8 @@ function draw(){
     r("Lo que sobra de la ADG (C.D. 101 − técnica)",sob(0),"sig")+r("Lo que sobra de Riesgos (C.D. 101 − técnica)",sob(3),"sig")+
     (e==2?r("Menos el 0,20% liberado para los deficitarios",-0.002,"sig"):"")+
     r("Queda para repartir a Salud y SSC",m.Z,"fuerte sig")+
-    r("Salud recibe 88,05%",m.AB[0],"sub sig")+r("SSC recibe 11,95%",m.AB[1],"sub sig")+`</tbody>`;
-   $("tzn").innerHTML=m.Z<0?`<span class="badge mal">Queda negativo: se descuenta ${P(-m.Z)} a Salud y SSC. Salud queda en ${P(m.AE[1])} (técnica ${P(m.W[1])}) y SSC en ${P(m.AE[2])} (técnica ${P(m.W[2])}).</span>`:`<span class="badge ok">Queda positivo: Salud y SSC reciben más que su prima C.D. 101.</span>`;}
+    r(m.corteSSC?"Salud conserva su prima C.D. 101":"Salud recibe 88,05%",m.AB[0],"sub sig")+r(m.corteSSC?"SSC asume el recorte":"SSC recibe 11,95%",m.AB[1],"sub sig")+`</tbody>`;
+   $("tzn").innerHTML=m.Z<0?`<span class="badge mal">Queda negativo: se descuenta ${P(-m.Z)} a ${m.corteSSC?"SSC, para que Salud conserve su prima C.D. 101":"Salud y SSC"}. Salud queda en ${P(m.AE[1])} (técnica ${P(m.W[1])}) y SSC en ${P(m.AE[2])} (técnica ${P(m.W[2])}).</span>`:`<span class="badge ok">Queda positivo: Salud y SSC reciben más que su prima C.D. 101.</span>`;}
   // 2
   const hy=m.yr.map(y=>`<th class="${y.y<2026?"real":""}">${yl(y.y)}</th>`).join("");
   const row=(lab,f,cls="",sg=false)=>{const c=v=>sg?(v.startsWith("-")?" neg":" pos"):"";return `<tr class="${cls=="t"?"fuerte":cls}"><td>${lab}</td>${m.yr.map(y=>{const v=f(y);return `<td class="num ${y.y<2026?"real":""}${c(v)}">${v}</td>`}).join("")}<td class="tot${f.t?c(f.t()):""}">${f.t?f.t():""}</td></tr>`};
