@@ -3,7 +3,7 @@
 Este repositorio guarda los Excel finales de los dos escenarios y genera, a partir de ellos, el aplicativo interactivo que se publica en GitHub Pages.
 
 - **Escenario 1:** la prima de gastos de administración se mantiene en 0,80%.
-- **Escenario 2:** la prima baja a 0,60% y el 0,20% liberado va a los fondos deficitarios (IVM, Salud y Campesino).
+- **Escenario 2:** la prima baja a 0,60% y el 0,20% liberado va completo al IVM.
 
 ## Carpetas
 
@@ -41,7 +41,7 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 
 Al abrir cada escenario, el aplicativo busca entre todas las combinaciones de ALFA de la ADG y de Riesgos (de 0 a 4, en pasos de 0,1 en el escenario 1 y de 0,05 en el escenario 2) la que lleva **más dinero a los fondos deficitarios** (IVM, Salud y Campesino) en 2026-2030, con estas condiciones:
 
-- cada administradora cubre su gasto real de 2024 y 2025 con su prima propuesta;
+- cada administradora cubre su gasto real de 2024 y 2025 con su prima propuesta (en el escenario 2, con un sobrante de al menos 0,3 millones cada año);
 - ninguna queda por debajo de su prima técnica;
 - la ADG mantiene un sobrante en 2026 de al menos 35 millones en el escenario 1 y 30 millones en el escenario 2. Si ninguna combinación cumple todo, se muestra la de menor faltante y se indica qué administradora y año quedan descubiertos.
 

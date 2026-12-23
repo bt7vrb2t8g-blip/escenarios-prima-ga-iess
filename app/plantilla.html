@@ -187,7 +187,7 @@ tr.def td.tot{background:#fbefc0}
 <div class="card"><p class="sub" id="s4n"></p>
 <div class="grid">
 <div><h2>Desde el excedente de la ADG (art. 6), USD millones</h2><div class="scroll"><table id="tf"></table></div></div>
-<div id="tlw"><h2>Desde el 0,20% liberado (solo escenario 2), USD millones</h2><p class="sub">El 0,20% de la masa salarial que deja de ir a gastos de administración se entrega a los fondos deficitarios: IVM 65,37%, Salud 30,50% y Campesino 4,14%.</p><div class="scroll"><table id="tl"></table></div></div>
+<div id="tlw"><h2>Desde el 0,20% liberado (solo escenario 2), USD millones</h2><p class="sub">El 0,20% de la masa salarial que deja de ir a gastos de administración se entrega completo al IVM.</p><div class="scroll"><table id="tl"></table></div></div>
 <div><h2>Total que recibe cada fondo en 2026</h2><div class="bars" id="fb"></div></div>
 </div></div>
 </main>
@@ -236,11 +236,12 @@ function model(D,esc,al){
 const NAMES={ADG:"ADG",SGSIF:"Salud",SSC:"SSC",SGRT:"Riesgos"};
 const FN={IVM:"IVM",SGSIF:"Salud (SGSIF)",SGRT:"Riesgos (SGRT)",CES:"Cesantía",DES:"Desempleo",SSC:"Campesino (SSC)"};
 const DEF=__ALFAS__;
-const st={e:1,a:{1:[...DEF[1]],2:[...DEF[2]]},minS:{1:35,2:30},paso:{1:0.1,2:0.05}};
+const st={e:1,a:{1:[...DEF[1]],2:[...DEF[2]]},minS:{1:35,2:30},minH:{1:0,2:0.3},paso:{1:0.1,2:0.05}};
 // ALFA óptimo: más dinero a los fondos deficitarios (IVM, Salud, Campesino) en 2026-2030,
 // con la condición de que cada administradora cubra su gasto real 2024-2025, que ninguna quede
 // bajo su prima técnica y que el sobrante de la ADG en 2026 sea al menos minS millones.
-function optimo(e,minS,paso){
+// minH: margen mínimo (millones) sobre el gasto real de cada año en el backtesting.
+function optimo(e,minS,paso,minH){
   // 1) combinaciones que cumplen todo; 2) si ninguna cumple, la de menor faltante en el backtesting
   let best=null;const base=DEF[e];
   const n=Math.round(4/paso),q=i=>Math.round(i*paso*100)/100;
@@ -250,7 +251,7 @@ function optimo(e,minS,paso){
     const fut=m.yr.filter(y=>y.y>=2026);
     if(fut[0].nu[0]<minS*1e6)continue;
     const bt=m.yr.filter(y=>y.bt);
-    const fal=[];bt.forEach(y=>y.bt.forEach((b,i)=>{if(b.h<0)fal.push({k:ADM[i],y:y.y,v:-b.h})}));
+    const fal=[];bt.forEach(y=>y.bt.forEach((b,i)=>{const h=b.h-minH*1e6;if(h<0)fal.push({k:ADM[i],y:y.y,v:-h})}));
     const short=fal.reduce((s,x)=>s+x.v,0);
     const def=fut.reduce((s,y)=>s+y.tot[0]+y.tot[1]+y.tot[5],0);
     const dist=Math.abs(al[0]-base[0])+Math.abs(al[3]-base[3]);
@@ -263,7 +264,7 @@ function optimo(e,minS,paso){
   }
   return best;
 }
-const OPT={1:optimo(1,st.minS[1],st.paso[1]),2:optimo(2,st.minS[2],st.paso[2])};
+const OPT={1:optimo(1,st.minS[1],st.paso[1],st.minH[1]),2:optimo(2,st.minS[2],st.paso[2],st.minH[2])};
 for(const e of [1,2])if(OPT[e])st.a[e]=[...OPT[e].al];
 const $=i=>document.getElementById(i);
 const nf=(x,d)=>x.toLocaleString("es-EC",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -283,7 +284,7 @@ function optUI(){
   const e=st.e,o=OPT[e];
   $("opt").innerHTML=`<div class="optc"><div><b>ALFA óptimos (valores por defecto)</b>`+
    (o?`: ADG <b>${A(o.al[0])}</b> · Salud <b>${A(o.al[1])}</b> · SSC <b>${A(o.al[2])}</b> · Riesgos <b>${A(o.al[3])}</b>`:`: <span class="badge mal">no hay combinación que cumpla todo</span>`)+`</div>`+
-   `<p class="sub" style="margin:6px 0 0">Nota: son los ALFA que llevan más dinero a los fondos deficitarios (IVM, Salud y Campesino) en 2026-2030, con estas condiciones: la ADG mantiene un sobrante de al menos USD ${nf(st.minS[e],0)} M en 2026, ninguna administradora queda bajo su prima técnica y cada una cubre su gasto real de 2024 y 2025.`+
+   `<p class="sub" style="margin:6px 0 0">Nota: son los ALFA que llevan más dinero a los fondos deficitarios (IVM, Salud y Campesino) en 2026-2030, con estas condiciones: la ADG mantiene un sobrante de al menos USD ${nf(st.minS[e],0)} M en 2026, ninguna administradora queda bajo su prima técnica y cada una cubre su gasto real de 2024 y 2025${st.minH[e]?`, con un sobrante de al menos USD ${nf(st.minH[e],1)} M cada año`:""}.`+
    (o&&o.fal.length?` <span class="badge mal">Con el mínimo de USD ${nf(st.minS[e],0)} M para la ADG no existe una combinación que cubra todo: esta es la de menor faltante (${o.fal.map(f=>`${NAMES[f.k]} ${f.y}: faltan USD ${nf(f.v/1e6,1)} M`).join("; ")}).</span>`:"")+
    (o?` Con ellos los deficitarios reciben <b>USD ${nf(o.def/1e6,1)} M</b> en 2026-2030 y el sobrante de la ADG en 2026 es de <b>USD ${nf(o.sob/1e6,1)} M</b>.`:"")+`</p>`+
    (o&&st.a[e].some((v,i)=>Math.abs(v-o.al[i])>1e-9)?`<button class="pill" id="useopt" style="margin-top:8px">Volver a los ALFA óptimos</button>`:"")+`</div>`;
@@ -310,7 +311,7 @@ function draw(){
    const r=(l,v,c="")=>`<tr class="${c}"><td>${l}</td><td class="${c.includes("fuerte")?(v<0?"neg":"pos"):""}">${v>=0&&c.includes("sig")?"+":""}${P(v)}</td></tr>`;
    $("tz").innerHTML=`<thead><tr><th>Concepto</th><th>Prima (% MS)</th></tr></thead><tbody>`+
     r("Lo que sobra de la ADG (C.D. 101 − técnica)",sob(0),"sig")+r("Lo que sobra de Riesgos (C.D. 101 − técnica)",sob(3),"sig")+
-    (e==2?r("Menos el 0,20% liberado para los deficitarios",-0.002,"sig"):"")+
+    (e==2?r("Menos el 0,20% liberado para el IVM",-0.002,"sig"):"")+
     r("Queda para repartir a Salud y SSC",m.Z,"fuerte sig")+
     r(m.corteSSC?"Salud conserva su prima C.D. 101":"Salud recibe 88,05%",m.AB[0],"sub sig")+r(m.corteSSC?"SSC asume el recorte":"SSC recibe 11,95%",m.AB[1],"sub sig")+`</tbody>`;
    $("tzn").innerHTML=m.Z<0?`<span class="badge mal">Queda negativo: se descuenta ${P(-m.Z)} a ${m.corteSSC?"SSC, para que Salud conserve su prima C.D. 101":"Salud y SSC"}. Salud queda en ${P(m.AE[1])} (técnica ${P(m.W[1])}) y SSC en ${P(m.AE[2])} (técnica ${P(m.W[2])}).</span>`:`<span class="badge ok">Queda positivo: Salud y SSC reciben más que su prima C.D. 101.</span>`;}
@@ -334,12 +335,12 @@ function draw(){
   $("te").innerHTML=`<thead><tr><th>USD millones</th>${hy}<th class="tot">Total 2026-2030</th></tr></thead><tbody>`+
     ADM.map((k,i)=>row(NAMES[k],sumF(y=>y.nu[i]))).join("")+row("Total excedente",sumF(y=>y.nu.reduce((s,x)=>s+x,0)),"t")+`</tbody>`;
   // 4
-  $("s4n").innerHTML=`El excedente de la ADG se reparte entre los 6 fondos según su prima de aporte (art. 6): ${FUNDS.map((f,j)=>`${f} ${nf(D.BH[j]*100,2)}%`).join(", ")}. A cada fondo se suma lo que no usa su propia administradora${e==2?" y su parte del 0,20% liberado (IVM 65,37%, Salud 30,50%, SSC 4,14%)":""}.`;
+  $("s4n").innerHTML=`El excedente de la ADG se reparte entre los 6 fondos según su prima de aporte (art. 6): ${FUNDS.map((f,j)=>`${f} ${nf(D.BH[j]*100,2)}%`).join(", ")}. A cada fondo se suma lo que no usa su propia administradora${e==2?", y al IVM, además, todo el 0,20% liberado":""}.`;
   $("tf").innerHTML=`<thead><tr><th>USD millones</th>${hy}<th class="tot">Total 2026-2030</th></tr></thead><tbody>`+
     FUNDS.map((f,j)=>row(FN[f]+(DEFI.includes(f)?'<span class="dtag">deficitario</span>':""),sumF(y=>y.fromADG[j]),DEFI.includes(f)?"def":"")).join("")+row("Total desde la ADG",sumF(y=>y.fromADG.reduce((s,x)=>s+x,0)),"t")+`</tbody>`;
   $("tlw").hidden=e!=2;
   if(e==2)$("tl").innerHTML=`<thead><tr><th>USD millones</th>${hy}<th class="tot">Total 2026-2030</th></tr></thead><tbody>`+
-    FUNDS.map((f,j)=>DEFI.includes(f)?row(FN[f]+'<span class="dtag">deficitario</span>',sumF(y=>y.L[j]),"def"):"").join("")+row("Total del 0,20%",sumF(y=>y.L.reduce((s,x)=>s+x,0)),"t")+`</tbody>`;
+    FUNDS.map((f,j)=>m.yr[0].L[j]>0?row(FN[f]+'<span class="dtag">deficitario</span>',sumF(y=>y.L[j]),"def"):"").join("")+row("Total del 0,20%",sumF(y=>y.L.reduce((s,x)=>s+x,0)),"t")+`</tbody>`;
   const ft=FUNDS.map((f,j)=>({f,a:y26.fromADG[j],o:y26.own[j],l:y26.L[j]}));
   ft.forEach(x=>x.t=x.a+x.o+x.l);
   const fm=Math.max(...ft.map(x=>x.t),1);
