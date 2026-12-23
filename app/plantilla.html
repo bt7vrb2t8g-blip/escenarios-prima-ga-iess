@@ -208,12 +208,12 @@ function model(D,esc,al){
   const V=D.actual,W=st.map(x=>x.W),X=W.map((w,i)=>w-V[i]);
   const lib=esc==2?D.B4-D.B5:0;
   const Z=-(X[0]+X[3])-lib;
-  // Escenario 1: Salud queda en su prima C.D. 682, SSC conserva su prima C.D. 101 y el resto va a la ADG
-  const s682=esc==1?rn(D.salud682-V[1],5):0;
+  // Escenario 1: Salud y SSC quedan en su prima C.D. 682 y el resto va a la ADG
+  const s682=esc==1?rn(D.salud682-V[1],5):0,c682=esc==1?rn(D.ssc682-V[2],5):0;
   // Escenario 2: si falta prima (Z<0), el recorte lo asume SSC y Salud conserva su prima C.D. 101
   const corteSSC=lib>0&&rn(Z,5)<0;
-  const AB=esc==1?[s682,0]:corteSSC?[0,rn(Z,5)]:[rn(Z*D.L[0],5),rn(Z*D.L[1],5)];
-  const resto=esc==1?rn(Z-s682,5):0;
+  const AB=esc==1?[s682,c682]:corteSSC?[0,rn(Z,5)]:[rn(Z*D.L[0],5),rn(Z*D.L[1],5)];
+  const resto=esc==1?rn(Z-s682-c682,5):0;
   const AE=[rn(W[0]+resto,5),V[1]+AB[0],V[2]+AB[1],W[3]];
   const FP=[null,0.0516,0.007,0.0038];
   const years=Object.keys(D.MS).map(Number);
@@ -282,8 +282,8 @@ function draw(){
   // 1
   const below=ADM.filter((k,i)=>m.AE[i]+1e-9<m.W[i]).map(k=>NAMES[k]);
   $("tzh").textContent=e==1?"¿Cómo se reparte lo que sobra?":"¿Cuánto queda para repartir a Salud y SSC?";
-  $("regla").textContent=e==1?"Salud queda en su prima de la C.D. 682, SSC conserva su prima C.D. 101, Riesgos queda con su prima técnica y la ADG recibe el resto.":"la ADG y Riesgos quedan con su prima técnica y lo que sobra (o falta) se le suma (o resta) a Salud y SSC sobre su prima C.D. 101.";
-  $("s1n").innerHTML=(e==1?`Salud se mantiene en ${P(m.AE[1])}, como en la C.D. 682, y el resto de lo que sobra va a la ADG`:`Lo que sobra de la ADG y Riesgos${e==2?", menos el 0,20% liberado,":""} ${m.corteSSC?"da negativo: ese recorte lo asume SSC, y Salud conserva su prima C.D. 101":"se reparte a Salud y SSC (88,05% / 11,95%)"}`)+`. Total propuesto: <b>${P(m.AE.reduce((s,x)=>s+x,0))}</b> de ${P(tot)}. `+(below.length?`<span class="badge mal">${below.join(" y ")} queda${below.length>1?"n":""} por debajo de su prima técnica.</span>`:`<span class="badge ok">Todas las administradoras quedan en o sobre su prima técnica.</span>`);
+  $("regla").textContent=e==1?"Salud y SSC quedan en su prima de la C.D. 682, Riesgos queda con su prima técnica y la ADG recibe el resto.":"la ADG y Riesgos quedan con su prima técnica y lo que sobra (o falta) se le suma (o resta) a Salud y SSC sobre su prima C.D. 101.";
+  $("s1n").innerHTML=(e==1?`Salud se mantiene en ${P(m.AE[1])} y SSC en ${P(m.AE[2])}, como en la C.D. 682, y el resto de lo que sobra va a la ADG`:`Lo que sobra de la ADG y Riesgos${e==2?", menos el 0,20% liberado,":""} ${m.corteSSC?"da negativo: ese recorte lo asume SSC, y Salud conserva su prima C.D. 101":"se reparte a Salud y SSC (88,05% / 11,95%)"}`)+`. Total propuesto: <b>${P(m.AE.reduce((s,x)=>s+x,0))}</b> de ${P(tot)}. `+(below.length?`<span class="badge mal">${below.join(" y ")} queda${below.length>1?"n":""} por debajo de su prima técnica.</span>`:`<span class="badge ok">Todas las administradoras quedan en o sobre su prima técnica.</span>`);
   const mx=Math.max(...m.V,...m.AE,...m.W);
   $("bars").innerHTML=ADM.map((k,i)=>`<div class="row"><b>${NAMES[k]}</b><div class="trk"><i style="width:${m.V[i]/mx*100}%"></i><i class="p" style="width:${Math.max(0,m.AE[i])/mx*100}%"></i><i class="t" style="width:${m.W[i]/mx*100}%"></i><em>C.D. 101: ${P(m.V[i])} · Propuesta: ${P(m.AE[i])} · Prima técnica: ${P(m.W[i])}</em></div></div>`).join("");
   $("tp").innerHTML=`<thead><tr><th>Administradora</th><th>ALFA</th><th>% utilizado prom.</th><th>Desv. est.</th><th>C.D. 101</th><th>Técnica</th><th>Propuesta final</th><th>Propuesta − C.D. 101</th></tr></thead><tbody>`+
@@ -295,8 +295,9 @@ function draw(){
     r("Lo que sobra de la ADG (C.D. 101 − técnica)",sob(0),"sig")+r("Lo que sobra de Riesgos (C.D. 101 − técnica)",sob(3),"sig")+
     (e==2?r("Menos el 0,20% liberado para el IVM",-0.002,"sig"):"")+
     r(e==1?"Queda para repartir":"Queda para repartir a Salud y SSC",m.Z,"fuerte sig")+
-    (e==1?r("Salud sube hasta su prima C.D. 682",m.AB[0],"sub sig")+r("SSC conserva su prima C.D. 101",m.AB[1],"sub sig")+r("La ADG recibe el resto",m.resto,"sub sig"):r(m.corteSSC?"Salud conserva su prima C.D. 101":"Salud recibe 88,05%",m.AB[0],"sub sig")+r(m.corteSSC?"SSC asume el recorte":"SSC recibe 11,95%",m.AB[1],"sub sig"))+`</tbody>`;
-   $("tzn").innerHTML=e==1?(m.resto<0?`<span class="badge mal">No alcanza: la ADG queda ${P(-m.resto)} por debajo de su prima técnica.</span>`:`<span class="badge ok">La ADG queda en ${P(m.AE[0])}, por encima de su prima técnica (${P(m.W[0])}).</span>`):m.Z<0?`<span class="badge mal">Queda negativo: se descuenta ${P(-m.Z)} a ${m.corteSSC?"SSC, para que Salud conserve su prima C.D. 101":"Salud y SSC"}. Salud queda en ${P(m.AE[1])} (técnica ${P(m.W[1])}) y SSC en ${P(m.AE[2])} (técnica ${P(m.W[2])}).</span>`:`<span class="badge ok">Queda positivo: Salud y SSC reciben más que su prima C.D. 101.</span>`;}
+    (e==1?r("Salud sube hasta su prima C.D. 682",m.AB[0],"sub sig")+r("SSC sube hasta su prima C.D. 682",m.AB[1],"sub sig")+r("La ADG recibe el resto",m.resto,"sub sig"):r(m.corteSSC?"Salud conserva su prima C.D. 101":"Salud recibe 88,05%",m.AB[0],"sub sig")+r(m.corteSSC?"SSC asume el recorte":"SSC recibe 11,95%",m.AB[1],"sub sig"))+`</tbody>`;
+   const sin=m.AE[2]*D.MS[2026]-y26.ga_p[2];
+   $("tzn").innerHTML=e==1?(m.resto<0?`<span class="badge mal">No alcanza: la ADG queda ${P(-m.resto)} por debajo de su prima técnica.</span>`:`<span class="badge ok">La ADG queda en ${P(m.AE[0])}, por encima de su prima técnica (${P(m.W[0])}).</span>`)+(sin>5e3?`<p class="sub" style="margin:8px 0 0">SSC supera su tope legal estimado (4% de su ingreso): USD ${nf(sin/1e6,1)} M de 2026 quedan sin asignar.</p>`:""):m.Z<0?`<span class="badge mal">Queda negativo: se descuenta ${P(-m.Z)} a ${m.corteSSC?"SSC, para que Salud conserve su prima C.D. 101":"Salud y SSC"}. Salud queda en ${P(m.AE[1])} (técnica ${P(m.W[1])}) y SSC en ${P(m.AE[2])} (técnica ${P(m.W[2])}).</span>`:`<span class="badge ok">Queda positivo: Salud y SSC reciben más que su prima C.D. 101.</span>`;}
   // 2
   const hy=m.yr.map(y=>`<th class="${y.y<2026?"real":""}">${yl(y.y)}</th>`).join("");
   const row=(lab,f,cls="",sg=false)=>{const c=v=>sg?(v.startsWith("-")?" neg":" pos"):"";return `<tr class="${cls=="t"?"fuerte":cls}"><td>${lab}</td>${m.yr.map(y=>{const v=f(y);return `<td class="num ${y.y<2026?"real":""}${c(v)}">${v}</td>`}).join("")}<td class="tot${f.t?c(f.t()):""}">${f.t?f.t():""}</td></tr>`};
