@@ -39,15 +39,13 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 
 **Importante:** el aplicativo reproduce las fórmulas de los Excel en JavaScript. Si cambias **datos** o **parámetros**, el aplicativo se actualiza solo. Si cambias la **lógica** de una fórmula (por ejemplo, cómo se reparte el excedente), también hay que ajustar `app/plantilla.html`.
 
-## ALFA óptimo
+## ALFA por defecto
 
-Al abrir cada escenario, el aplicativo busca entre todas las combinaciones de ALFA de la ADG y de Riesgos (de 0 a 4, en pasos de 0,1 en el escenario 1 y de 0,05 en el escenario 2) la que lleva **más dinero a los fondos deficitarios** (IVM, Salud y Campesino) en 2026-2030, con estas condiciones:
+El aplicativo abre cada escenario con los ALFA del Excel (Parámetros, columna I). Todas las administradoras usan ALFA 2: un margen de 2 desviaciones estándar sobre el promedio, que cubre cerca del 97,7% de los casos si el % utilizado sigue una distribución normal.
 
-- cada administradora cubre su gasto real de 2024 y 2025 con su prima propuesta, con un sobrante de al menos 0,3 millones cada año;
-- ninguna queda por debajo de su prima técnica;
-- la ADG mantiene un sobrante en 2026 de al menos 35 millones en el escenario 1 y 30 millones en el escenario 2. Si ninguna combinación cumple todo, se muestra la de menor faltante y se indica qué administradora y año quedan descubiertos.
+La excepción es la ADG en el escenario 2, con ALFA 1,65 (cerca del 95%): con 2, lo que queda del 0,600% no alcanza para el gasto real de 2025 de Salud y SSC.
 
-Esa combinación se usa como valor inicial. Los ALFA de Salud y SSC se toman del Excel, porque no cambian sus primas propuestas.
+La prima propuesta de cada administradora queda en su prima técnica o por encima de ella. Los ALFA de Salud y SSC no cambian sus primas propuestas.
 
 ## Generarlo en tu computadora (opcional)
 

@@ -239,36 +239,14 @@ function model(D,esc,al){
 const NAMES={ADG:"ADG",SGSIF:"Salud",SSC:"SSC",SGRT:"Riesgos"};
 const FN={IVM:"IVM",SGSIF:"Salud (SGSIF)",SGRT:"Riesgos (SGRT)",CES:"Cesantía",DES:"Desempleo",SSC:"Campesino (SSC)"};
 const DEF=__ALFAS__;
-const st={e:1,a:{1:[...DEF[1]],2:[...DEF[2]]},minS:{1:35,2:30},minH:{1:0.3,2:0.3},paso:{1:0.1,2:0.05}};
-// ALFA óptimo: más dinero a los fondos deficitarios (IVM, Salud, Campesino) en 2026-2030,
-// con la condición de que cada administradora cubra su gasto real 2024-2025, que ninguna quede
-// bajo su prima técnica y que el sobrante de la ADG en 2026 sea al menos minS millones.
-// minH: margen mínimo (millones) sobre el gasto real de cada año en el backtesting.
-function optimo(e,minS,paso,minH){
-  // 1) combinaciones que cumplen todo; 2) si ninguna cumple, la de menor faltante en el backtesting
-  let best=null;const base=DEF[e];
-  const n=Math.round(4/paso),q=i=>Math.round(i*paso*100)/100;
-  for(let ia=0;ia<=n;ia++)for(let ir=0;ir<=n;ir++){
-    const al=[q(ia),base[1],base[2],q(ir)],m=model(D,e,al);
-    if(!m.AE.every((x,i)=>x+1e-9>=m.W[i]))continue;
-    const fut=m.yr.filter(y=>y.y>=2026);
-    if(fut[0].nu[0]<minS*1e6)continue;
-    const bt=m.yr.filter(y=>y.bt);
-    const fal=[];bt.forEach(y=>y.bt.forEach((b,i)=>{const h=b.h-minH*1e6;if(h<0)fal.push({k:ADM[i],y:y.y,v:-h})}));
-    const short=fal.reduce((s,x)=>s+x.v,0);
-    const def=fut.reduce((s,y)=>s+y.tot[0]+y.tot[1]+y.tot[5],0);
-    const dist=Math.abs(al[0]-base[0])+Math.abs(al[3]-base[3]);
-    const c={al,def,short,fal,dist,sob:fut[0].nu[0]};
-    const better=!best?true:
-      Math.abs(c.short-best.short)>5e5?c.short<best.short:
-      c.fal.length!=best.fal.length?c.fal.length<best.fal.length:
-      Math.abs(c.def-best.def)>1?c.def>best.def:c.dist<best.dist;
-    if(better)best=c;
-  }
-  return best;
+const st={e:1,a:{1:[...DEF[1]],2:[...DEF[2]]},paso:{1:0.1,2:0.05}};
+// ALFA por defecto (los del Excel) y sus resultados: dinero a los fondos deficitarios
+// (IVM, Salud, Campesino) en 2026-2030 y sobrante de la ADG en 2026.
+function resumen(e){
+  const al=[...DEF[e]],fut=model(D,e,al).yr.filter(y=>y.y>=2026);
+  return {al,def:fut.reduce((s,y)=>s+y.tot[0]+y.tot[1]+y.tot[5],0),sob:fut[0].nu[0]};
 }
-const OPT={1:optimo(1,st.minS[1],st.paso[1],st.minH[1]),2:optimo(2,st.minS[2],st.paso[2],st.minH[2])};
-for(const e of [1,2])if(OPT[e])st.a[e]=[...OPT[e].al];
+const OPT={1:resumen(1),2:resumen(2)};
 const $=i=>document.getElementById(i);
 const nf=(x,d)=>x.toLocaleString("es-EC",{minimumFractionDigits:d,maximumFractionDigits:d});
 const A=x=>x.toLocaleString("es-EC",{minimumFractionDigits:1,maximumFractionDigits:2});
@@ -285,12 +263,11 @@ function alfaUI(){
 }
 function optUI(){
   const e=st.e,o=OPT[e];
-  $("opt").innerHTML=`<div class="optc"><div><b>ALFA óptimos (valores por defecto)</b>`+
-   (o?`: ADG <b>${A(o.al[0])}</b> · Salud <b>${A(o.al[1])}</b> · SSC <b>${A(o.al[2])}</b> · Riesgos <b>${A(o.al[3])}</b>`:`: <span class="badge mal">no hay combinación que cumpla todo</span>`)+`</div>`+
-   `<p class="sub" style="margin:6px 0 0">Nota: son los ALFA que llevan más dinero a los fondos deficitarios (IVM, Salud y Campesino) en 2026-2030, con estas condiciones: la ADG mantiene un sobrante de al menos USD ${nf(st.minS[e],0)} M en 2026, ninguna administradora queda bajo su prima técnica y cada una cubre su gasto real de 2024 y 2025${st.minH[e]?`, con un sobrante de al menos USD ${nf(st.minH[e],1)} M cada año`:""}.`+
-   (o&&o.fal.length?` <span class="badge mal">Con el mínimo de USD ${nf(st.minS[e],0)} M para la ADG no existe una combinación que cubra todo: esta es la de menor faltante (${o.fal.map(f=>`${NAMES[f.k]} ${f.y}: faltan USD ${nf(f.v/1e6,1)} M`).join("; ")}).</span>`:"")+
-   (o?` Con ellos los deficitarios reciben <b>USD ${nf(o.def/1e6,1)} M</b> en 2026-2030 y el sobrante de la ADG en 2026 es de <b>USD ${nf(o.sob/1e6,1)} M</b>.`:"")+`</p>`+
-   (o&&st.a[e].some((v,i)=>Math.abs(v-o.al[i])>1e-9)?`<button class="pill" id="useopt" style="margin-top:8px">Volver a los ALFA óptimos</button>`:"")+`</div>`;
+  $("opt").innerHTML=`<div class="optc"><div><b>ALFA por defecto</b>: ADG <b>${A(o.al[0])}</b> · Salud <b>${A(o.al[1])}</b> · SSC <b>${A(o.al[2])}</b> · Riesgos <b>${A(o.al[3])}</b></div>`+
+   `<p class="sub" style="margin:6px 0 0">Nota: el ALFA 2 suma al promedio un margen de 2 desviaciones estándar, que cubre cerca del 97,7% de los casos si el % utilizado sigue una distribución normal.`+
+   (e==2?` La ADG usa 1,65 (cerca del 95%), porque con 2 lo que queda del 0,600% no alcanza para el gasto real de 2025 de Salud y SSC.`:"")+
+   ` Con estos ALFA los deficitarios reciben <b>USD ${nf(o.def/1e6,1)} M</b> en 2026-2030 y el sobrante de la ADG en 2026 es de <b>USD ${nf(o.sob/1e6,1)} M</b>.</p>`+
+   (st.a[e].some((v,i)=>Math.abs(v-o.al[i])>1e-9)?`<button class="pill" id="useopt" style="margin-top:8px">Volver a los ALFA por defecto</button>`:"")+`</div>`;
   $("useopt")?.addEventListener("click",()=>{st.a[e]=[...o.al];alfaUI();draw()});
 }
 function draw(){
