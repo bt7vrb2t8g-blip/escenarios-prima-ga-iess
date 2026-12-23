@@ -25,15 +25,15 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 
 ## Qué toma el aplicativo de los Excel
 
-- % utilizado histórico de cada administradora (hojas ADG, SGSIF, SSC, SGRT, columna E).
+- % utilizado histórico de cada administradora (hojas ADG, SGSIF, SSC, SGRT, columna E). En 2025 y 2026 es el gasto ÷ (prima C.D. 101 × masa salarial), porque los ingresos de esos años ya siguen la C.D. 682.
 - Prima C.D. 101 de cada administradora (Parámetros, columna D) y prima MS (C21 de cada hoja).
 - ALFA de cada seguro con el que abre cada escenario (Parámetros, columna I "ALFA aplicado").
 - Masa salarial 2024-2030 (Parámetros, A27:B33).
 - Ingresos y gastos reales 2024-2025 (hoja Datos).
-- Porcentajes de reparto art. 6 (Resultados BH121:BH126), del excedente a Salud/SSC en la comprobación del escenario 1 (Resultados L32:L33), del 0,20% liberado (Resultados O36:O38) y los ingresos base para los topes legales (Resultados AQ88, AQ90:AQ92).
+- Porcentajes de reparto art. 6 (Resultados BH121:BH126), del 0,20% liberado (Resultados O36:O38) y los ingresos base para los topes legales (Resultados AQ88, AQ90:AQ92).
 - Prima total de cada escenario (Parámetros B4 y B5).
 
-**Primas del escenario 1:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo repite el proceso de la resolución con datos 2015-2026 (promedio + 3 desviaciones estándar, y el sobrante a Salud y SSC 88,05% / 11,95%) y lo compara con la C.D. 682, con 2 decimales. El dato de 2026 es de enero a noviembre, llevado a 12 meses. La comprobación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados AQ91 y AQ92.
+**Primas del escenario 1:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo las compara con las primas técnicas calculadas con datos 2015-2026 (promedio + 2 desviaciones estándar), que quedan por debajo. El dato de 2026 es de enero a noviembre, llevado a 12 meses. La comparación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados AQ91 y AQ92.
 
 **Reparto en el escenario 2:** las primas propuestas van con 2 decimales. La ADG y Riesgos quedan en su prima técnica redondeada (0,46% y 0,02%). El 0,12% que resta hasta el 0,60% se reparte entre Salud y SSC en proporción a su gasto real de 2025 (66,9% / 33,1%, hoja Datos): Salud 0,08% y SSC 0,04%. Riesgos supera su tope legal estimado del 4%, así que una parte queda sin asignar. La misma regla está en el Excel del escenario 2 (Resultados Z64 y AB65:AD68).
 
@@ -43,8 +43,8 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 
 El aplicativo abre cada escenario con los ALFA del Excel (Parámetros, columna I).
 
-- **Escenario 1:** ALFA 3 para todas, el del proceso de la C.D. 682. Solo cambia la prima técnica y la comprobación, no las primas propuestas.
-- **Escenario 2:** ALFA 2, un margen de 2 desviaciones estándar que cubre cerca del 97,7% de los casos si el % utilizado sigue una distribución normal. La excepción es la ADG, con 1,65 (cerca del 95%): con 2, lo que queda del 0,600% no alcanza para el gasto real de 2025 de Salud y SSC. Las primas propuestas quedan en la prima técnica o por encima de ella.
+- **ALFA 2 en los dos escenarios:** un margen de 2 desviaciones estándar. Con los datos de 2015-2026 habría cubierto el gasto en 47 de 48 casos (97,9%); la excepción es Salud en 2025, que queda cubierta con la prima propuesta. En el escenario 1 el ALFA solo cambia la prima técnica, no la propuesta.
+- **ADG en el escenario 2:** ALFA 1,50 (habría cubierto 11 de sus 12 años), porque con 2 las primas técnicas suman 0,613% y no caben en el 0,600%.
 
 En el escenario 2, los ALFA de Salud y SSC no cambian sus primas propuestas.
 
