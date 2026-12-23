@@ -30,12 +30,12 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 - ALFA de cada seguro con el que abre cada escenario (Parámetros, columna I "ALFA aplicado").
 - Masa salarial 2024-2030 (Parámetros, A27:B33).
 - Ingresos y gastos reales 2024-2025 (hoja Datos).
-- Porcentajes de reparto art. 6 (Resultados BH121:BH126), del excedente a Salud/SSC (Resultados L32:L33), del 0,20% liberado (Resultados O36:O38) y los ingresos base para los topes legales (Resultados AQ88, AQ90:AQ92).
+- Porcentajes de reparto art. 6 (Resultados BH121:BH126), del excedente a Salud/SSC en la comprobación del escenario 1 (Resultados L32:L33), del 0,20% liberado (Resultados O36:O38) y los ingresos base para los topes legales (Resultados AQ88, AQ90:AQ92).
 - Prima total de cada escenario (Parámetros B4 y B5).
 
 **Primas del escenario 1:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo repite el proceso de la resolución con datos 2015-2026 (promedio + 3 desviaciones estándar, y el sobrante a Salud y SSC 88,05% / 11,95%) y lo compara con la C.D. 682, con 2 decimales. El dato de 2026 es de enero a noviembre, llevado a 12 meses. La comprobación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados AQ91 y AQ92.
 
-**Reparto en el escenario 2:** las primas propuestas van con 2 decimales: la ADG y Riesgos toman su prima técnica redondeada (0,46% y 0,02%). Lo que sobra de la ADG y Riesgos, menos el 0,20% liberado, se reparte a Salud y SSC 88,05% / 11,95%. Si después de liberar el 0,20% el resultado es negativo, el recorte lo asume SSC y Salud conserva su prima C.D. 101 (0,08%); SSC queda en 0,04%. Riesgos supera su tope legal estimado del 4%, así que una parte queda sin asignar. La misma regla está en el Excel del escenario 2 (Resultados AB66:AB67).
+**Reparto en el escenario 2:** las primas propuestas van con 2 decimales. La ADG y Riesgos quedan en su prima técnica redondeada (0,46% y 0,02%). El 0,12% que resta hasta el 0,60% se reparte entre Salud y SSC en proporción a su gasto real de 2025 (66,9% / 33,1%, hoja Datos): Salud 0,08% y SSC 0,04%. Riesgos supera su tope legal estimado del 4%, así que una parte queda sin asignar. La misma regla está en el Excel del escenario 2 (Resultados Z64 y AB65:AD68).
 
 **Importante:** el aplicativo reproduce las fórmulas de los Excel en JavaScript. Si cambias **datos** o **parámetros**, el aplicativo se actualiza solo. Si cambias la **lógica** de una fórmula (por ejemplo, cómo se reparte el excedente), también hay que ajustar `app/plantilla.html`.
 
