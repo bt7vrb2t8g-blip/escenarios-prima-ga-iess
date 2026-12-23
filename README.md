@@ -2,7 +2,7 @@
 
 Este repositorio guarda los Excel finales de los dos escenarios y genera, a partir de ellos, el aplicativo interactivo que se publica en GitHub Pages.
 
-- **Escenario 1:** la prima de gastos de administración se mantiene en 0,80%. Salud queda en 0,190%, como en la C.D. 682, y el sobrante va a la ADG.
+- **Escenario 1:** la prima de gastos de administración se mantiene en 0,80%. Salud queda en 0,190% y SSC en 0,070%, como en la C.D. 682, y el sobrante va a la ADG.
 - **Escenario 2:** la prima baja a 0,60% y el 0,20% liberado va completo al IVM.
 
 ## Carpetas
@@ -33,7 +33,7 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 - Porcentajes de reparto art. 6 (Resultados BH121:BH126), del excedente a Salud/SSC (Resultados L32:L33), del 0,20% liberado (Resultados O36:O38) y los ingresos base para los topes legales (Resultados AQ88, AQ90:AQ92).
 - Prima total de cada escenario (Parámetros B4 y B5).
 
-**Reparto en el escenario 1:** Salud queda en su prima de la C.D. 682 (Parámetros F10), SSC conserva su prima C.D. 101 (0,050%), Riesgos queda con su prima técnica y la ADG recibe el resto hasta 0,80%. La misma regla está en el Excel del escenario 1 (Resultados 1 AB66:AB67 y AE70). El ALFA de la ADG mueve su prima técnica, no su prima propuesta.
+**Reparto en el escenario 1:** Salud y SSC quedan en su prima de la C.D. 682 (Parámetros F10 y F11), Riesgos queda con su prima técnica y la ADG recibe el resto hasta 0,80%. La misma regla está en el Excel del escenario 1 (Resultados 1 AB66:AB67 y AE70). El ALFA de la ADG mueve su prima técnica, no su prima propuesta. SSC supera su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados AQ91.
 
 **Reparto en el escenario 2:** lo que sobra de la ADG y Riesgos, menos el 0,20% liberado, se reparte a Salud y SSC 88,05% / 11,95%. Si después de liberar el 0,20% el resultado es negativo, el recorte lo asume SSC y Salud conserva su prima C.D. 101 (0,080%). La misma regla está en el Excel del escenario 2 (Resultados AB66:AB67).
 

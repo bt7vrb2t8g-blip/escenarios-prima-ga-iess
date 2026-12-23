@@ -64,8 +64,9 @@ def leer():
     prima = {a: num(wb2[a]["C21"].value, f"{n2} > {a}!C21") for a in ADM}
     actual = [num(p[f"D{FILA_PARAM[a]}"].value, f"{n2} > Parámetros!D{FILA_PARAM[a]}") for a in ADM]
 
-    # Prima de Salud en la C.D. 682: el escenario 1 la mantiene
+    # Primas de Salud y SSC en la C.D. 682: el escenario 1 las mantiene
     salud682 = num(wb1["Parámetros"]["F10"].value, f"{EXCEL1.name} > Parámetros!F10")
+    ssc682 = num(wb1["Parámetros"]["F11"].value, f"{EXCEL1.name} > Parámetros!F11")
 
     MS = {}
     for f in range(27, 45):
@@ -89,7 +90,7 @@ def leer():
 
     datos = {
         "E": E, "years": years, "primaMS": prima, "MS": MS, "anterior": anterior,
-        "BH": BH, "O": O, "L": L, "actual": actual, "salud682": salud682, "gasto": gasto, "ingreso": ingreso,
+        "BH": BH, "O": O, "L": L, "actual": actual, "salud682": salud682, "ssc682": ssc682, "gasto": gasto, "ingreso": ingreso,
         "B4": num(p["B4"].value, f"{n2} > Parámetros!B4"),
         "B5": num(p["B5"].value, f"{n2} > Parámetros!B5"),
     }
