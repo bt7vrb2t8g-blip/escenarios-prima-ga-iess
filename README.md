@@ -2,7 +2,7 @@
 
 Este repositorio guarda los Excel finales de los dos escenarios y genera, a partir de ellos, el aplicativo interactivo que se publica en GitHub Pages.
 
-- **Escenario 1:** la prima de gastos de administración se mantiene en 0,80%. Salud queda en 0,190% y SSC en 0,070%, como en la C.D. 682, y el sobrante va a la ADG.
+- **Escenario 1:** la prima de gastos de administración se mantiene en 0,80%. Las primas son las mismas de la C.D. 682: ADG 0,52%, Salud 0,19%, SSC 0,07% y Riesgos 0,02%.
 - **Escenario 2:** la prima baja a 0,60% y el 0,20% liberado va completo al IVM.
 
 ## Carpetas
@@ -33,7 +33,7 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 - Porcentajes de reparto art. 6 (Resultados BH121:BH126), del excedente a Salud/SSC (Resultados L32:L33), del 0,20% liberado (Resultados O36:O38) y los ingresos base para los topes legales (Resultados AQ88, AQ90:AQ92).
 - Prima total de cada escenario (Parámetros B4 y B5).
 
-**Reparto en el escenario 1:** Salud y SSC quedan en su prima de la C.D. 682 (Parámetros F10 y F11), Riesgos queda con su prima técnica y la ADG recibe el resto hasta 0,80%. La misma regla está en el Excel del escenario 1 (Resultados 1 AB66:AB67 y AE70). El ALFA de la ADG mueve su prima técnica, no su prima propuesta. SSC supera su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados AQ91.
+**Primas del escenario 1:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo repite el proceso de la resolución con datos 2015-2026 (promedio + 3 desviaciones estándar, y el sobrante a Salud y SSC 88,05% / 11,95%) y comprueba que con 2 decimales da las mismas primas. La comprobación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados AQ91 y AQ92.
 
 **Reparto en el escenario 2:** lo que sobra de la ADG y Riesgos, menos el 0,20% liberado, se reparte a Salud y SSC 88,05% / 11,95%. Si después de liberar el 0,20% el resultado es negativo, el recorte lo asume SSC y Salud conserva su prima C.D. 101 (0,080%). La misma regla está en el Excel del escenario 2 (Resultados AB66:AB67).
 
@@ -41,11 +41,12 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 
 ## ALFA por defecto
 
-El aplicativo abre cada escenario con los ALFA del Excel (Parámetros, columna I). Todas las administradoras usan ALFA 2: un margen de 2 desviaciones estándar sobre el promedio, que cubre cerca del 97,7% de los casos si el % utilizado sigue una distribución normal.
+El aplicativo abre cada escenario con los ALFA del Excel (Parámetros, columna I).
 
-La excepción es la ADG en el escenario 2, con ALFA 1,65 (cerca del 95%): con 2, lo que queda del 0,600% no alcanza para el gasto real de 2025 de Salud y SSC.
+- **Escenario 1:** ALFA 3 para todas, el del proceso de la C.D. 682. Solo cambia la prima técnica y la comprobación, no las primas propuestas.
+- **Escenario 2:** ALFA 2, un margen de 2 desviaciones estándar que cubre cerca del 97,7% de los casos si el % utilizado sigue una distribución normal. La excepción es la ADG, con 1,65 (cerca del 95%): con 2, lo que queda del 0,600% no alcanza para el gasto real de 2025 de Salud y SSC. Las primas propuestas quedan en la prima técnica o por encima de ella.
 
-La prima propuesta de cada administradora queda en su prima técnica o por encima de ella. Los ALFA de Salud y SSC no cambian sus primas propuestas.
+En el escenario 2, los ALFA de Salud y SSC no cambian sus primas propuestas.
 
 ## Generarlo en tu computadora (opcional)
 
