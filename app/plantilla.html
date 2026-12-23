@@ -280,7 +280,7 @@ function draw(){
   const fits=tec<=tot+1e-12;
   // 1
   const below=ADM.filter((k,i)=>m.AE[i]+1e-9<m.W[i]).map(k=>NAMES[k]);
-  $("tzh").textContent=e==1?"¿Qué da el proceso con tres años más de datos?":"¿Cuánto queda para repartir a Salud y SSC?";
+  $("tzh").textContent=e==1?"¿Qué da el proceso con datos hasta 2026?":"¿Cuánto queda para repartir a Salud y SSC?";
   $("regla").textContent=e==1?"en el escenario 1 son las primas de la C.D. 682. La tabla repite el proceso con datos 2015-2026 (2026: enero a noviembre, llevado a 12 meses): la ADG y Riesgos toman su prima técnica y lo que sobra se reparte a Salud y SSC (88,05% / 11,95%).":"la ADG y Riesgos quedan con su prima técnica y lo que sobra (o falta) se le suma (o resta) a Salud y SSC sobre su prima C.D. 101.";
   $("s1n").innerHTML=(e==1?`Las primas son las mismas de la C.D. 682`:`Lo que sobra de la ADG y Riesgos${e==2?", menos el 0,20% liberado,":""} ${m.corteSSC?"da negativo: ese recorte lo asume SSC, y Salud conserva su prima C.D. 101":"se reparte a Salud y SSC (88,05% / 11,95%)"}`)+`. Total propuesto: <b>${P(m.AE.reduce((s,x)=>s+x,0))}</b> de ${P(tot)}. `+(e==1&&below.length?`Por debajo de su prima técnica: ${ADM.map((k,i)=>[k,m.W[i]-m.AE[i]]).filter(x=>x[1]>1e-9).map(x=>`${NAMES[x[0]]} (${P(x[1])})`).join(" y ")}.`:below.length?`<span class="badge mal">${below.join(" y ")} queda${below.length>1?"n":""} por debajo de su prima técnica.</span>`:`<span class="badge ok">Todas las administradoras quedan en o sobre su prima técnica.</span>`);
   const mx=Math.max(...m.V,...m.AE,...m.W);
@@ -292,11 +292,11 @@ function draw(){
    const r=(l,v,c="")=>`<tr class="${c}"><td>${l}</td><td class="${c.includes("fuerte")?(v<0?"neg":"pos"):""}">${v>=0&&c.includes("sig")?"+":""}${P(v)}</td></tr>`;
    if(e==1){
     const ok=m.proc.every((x,i)=>Math.abs(rn(x,4)-D.cd682[i])<1e-9),s=a=>a.reduce((t,x)=>t+x,0),p2=x=>nf(x*100,2)+"%";
-    $("tz").innerHTML=`<thead><tr><th>Administradora</th><th>Proceso con 2015-2026</th><th>Con 2 decimales</th><th>C.D. 682</th></tr></thead><tbody>`+
-     ADM.map((k,i)=>`<tr><td>${NAMES[k]}</td><td>${P(m.proc[i])}</td><td>${p2(rn(m.proc[i],4))}</td><td>${p2(D.cd682[i])}</td></tr>`).join("")+
-     `<tr class="fuerte"><td>Total</td><td>${P(s(m.proc))}</td><td>${p2(s(m.proc.map(x=>rn(x,4))))}</td><td>${p2(s(D.cd682))}</td></tr></tbody>`;
+    $("tz").innerHTML=`<thead><tr><th>Administradora</th><th>C.D. 682</th><th>Con datos hasta 2026</th></tr></thead><tbody>`+
+     ADM.map((k,i)=>`<tr><td>${NAMES[k]}</td><td>${p2(D.cd682[i])}</td><td>${p2(rn(m.proc[i],4))}</td></tr>`).join("")+
+     `<tr class="fuerte"><td>Total</td><td>${p2(s(D.cd682))}</td><td>${p2(s(m.proc.map(x=>rn(x,4))))}</td></tr></tbody>`;
     const sin=ADM.map((k,i)=>[NAMES[k],m.AE[i]*D.MS[2026]-y26.ga_p[i]]).filter(x=>x[1]>5e3);
-    $("tzn").innerHTML=(ok?`<span class="badge ok">Al repetir el proceso con tres años más de datos (hasta 2026), el resultado es muy cercano a la C.D. 682.</span>`:`<span class="badge mal">Con estos ALFA, el resultado se aleja de la C.D. 682.</span>`)+
+    $("tzn").innerHTML=(ok?`<span class="badge ok">La actualización con datos hasta 2026 es consistente con las primas de la C.D. 682 y respalda mantener la distribución vigente.</span>`:`<span class="badge mal">Con estos ALFA, el resultado se aleja de la C.D. 682.</span>`)+
      (sin.length?`<p class="sub" style="margin:8px 0 0">${sin.map(x=>x[0]).join(" y ")} supera${sin.length>1?"n":""} su tope legal estimado (4% de su ingreso): USD ${nf(sin.reduce((t,x)=>t+x[1],0)/1e6,1)} M de 2026 quedan sin asignar.</p>`:"");
    }else{
    $("tz").innerHTML=`<thead><tr><th>Concepto</th><th>Prima (% MS)</th></tr></thead><tbody>`+
