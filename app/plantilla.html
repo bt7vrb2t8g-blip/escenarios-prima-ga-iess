@@ -271,7 +271,7 @@ function draw(){
    ADM.map((k,i)=>`<tr><td>${NAMES[k]}</td><td>${A(st.a[i])}</td><td>${nf(m.st[i].m*100,2)}%</td><td>${nf(m.st[i].s*100,2)}%</td><td>${P(m.V[i])}</td><td>${P(m.W[i])}</td><td><b>${P(m.AE[i])}</b></td><td class="${m.AE[i]-m.V[i]<-1e-9?"neg":m.AE[i]-m.V[i]>1e-9?"pos":""}">${P(m.AE[i]-m.V[i])}</td></tr>`).join("")+
    `<tr class="fuerte"><td>Total</td><td></td><td></td><td></td><td>${P(m.V.reduce((s,x)=>s+x,0))}</td><td>${P(tec)}</td><td>${P(m.AE.reduce((s,x)=>s+x,0))}</td><td>${P(m.AE.reduce((s,x)=>s+x,0)-m.V.reduce((s,x)=>s+x,0))}</td></tr></tbody>`;
   {const sin=ADM.map((k,i)=>[NAMES[k],m.AE[i]*D.MS[2026]-y26.ga_p[i]]).filter(x=>x[1]>5e3);
-   const nota=sin.length?`<p class="sub" style="margin:8px 0 0">${sin.map(x=>x[0]).join(" y ")} supera${sin.length>1?"n":""} su tope legal estimado (4% de su ingreso): USD ${nf(sin.reduce((t,x)=>t+x[1],0)/1e6,2)} M de 2026 quedan sin asignar.</p>`:"";
+   const nota=sin.length?`<p class="sub" style="margin:8px 0 0">${sin.map(x=>x[0]).join(" y ")} supera${sin.length>1?"n":""} su tope legal (4% de los ingresos de su fondo, según el presupuesto 2025): USD ${nf(sin.reduce((t,x)=>t+x[1],0)/1e6,2)} M de 2026 queda${sin.length>1?"n":""} sin asignar.</p>`:"";
    $("tz").innerHTML=`<thead><tr><th>Administradora</th><th>C.D. 682</th><th>Prima técnica (2015-2025)</th></tr></thead><tbody>`+
      ADM.map((k,i)=>`<tr><td>${NAMES[k]}</td><td>${P(D.cd682[i])}</td><td>${P(m.W[i])}</td></tr>`).join("")+
      `<tr class="fuerte"><td>Total</td><td>${P(tot)}</td><td>${P(tec)}</td></tr></tbody>`;

@@ -36,7 +36,7 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 - Porcentajes de reparto del excedente de la ADG (Resultados 1 BH121:BH126) y los ingresos base para los topes legales (Resultados 1 AQ88, AQ90:AQ92).
 - Prima total (Parámetros B4).
 
-**Primas propuestas:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo las compara con las primas técnicas calculadas con datos 2015-2025 (promedio + 3 desviaciones estándar). Quedan por debajo, salvo la de la ADG (0,525% frente a 0,520%). La comparación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados 1 AQ91 y AQ92.
+**Primas propuestas:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo las compara con las primas técnicas calculadas con datos 2015-2025 (promedio + 3 desviaciones estándar). Quedan por debajo, salvo la de la ADG (0,525% frente a 0,520%). La comparación también está en el Excel (Resultados 1 AG69:AI74). Riesgos supera su tope legal del 4%, así que una pequeña parte queda sin asignar. Los topes de Salud, SSC y Riesgos usan los totales por seguro del Presupuesto Consolidado del IESS 2025, llevados a cada año con la masa salarial (Parámetros C37:C39).
 
 **Importante:** el aplicativo reproduce las fórmulas del Excel en JavaScript. Si cambias **datos** o **parámetros**, el aplicativo se actualiza solo. Si cambias la **lógica** de una fórmula (por ejemplo, cómo se reparte el excedente), también hay que ajustar `app/plantilla.html`.
 
