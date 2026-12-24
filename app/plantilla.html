@@ -138,7 +138,7 @@ tr.def td.tot{background:#fbefc0}
 
 <div class="card alfa" style="margin-top:16px">
 <h2>ALFA por seguro</h2>
-<p class="sub">Prima técnica = (promedio + ALFA × desviación estándar del % utilizado 2015-2025) × prima C.D. 101. En 2025, el % utilizado es el gasto ÷ (prima C.D. 101 × masa salarial), porque los ingresos de ese año ya siguen la C.D. 682.</p>
+<p class="sub">Prima técnica = promedio + ALFA × desviación estándar del gasto respecto a la masa salarial, 2015-2025. El gasto de cada año es el % utilizado (gasto ÷ ingreso del balance) × la prima que rigió: la de la C.D. 101 hasta 2024 y la de la C.D. 682 en 2025.</p>
 <div class="grid g2" style="gap:0 28px" id="alfas"></div>
 <div class="opt" id="opt"></div>
 </div>
@@ -172,7 +172,7 @@ tr.def td.tot{background:#fbefc0}
 
 <h2 class="section-t">Excedente estimado</h2>
 <div class="card">
-<p class="sub">Excedente = GA con la prima propuesta − gasto esperado (% utilizado promedio × prima C.D. 101 × masa salarial). El tope legal limita lo que recibe cada administradora, no lo que gasta. USD millones.</p>
+<p class="sub">Excedente = GA con la prima propuesta − gasto esperado (gasto promedio 2015-2025, en % de la masa salarial, × masa salarial). El tope legal limita lo que recibe cada administradora, no lo que gasta. USD millones.</p>
 <div class="scroll"><table id="te"></table></div>
 </div>
 
@@ -194,9 +194,9 @@ const rn=(x,n)=>{const f=10**n;return Math.round(x*f+(x>=0?1e-9:-1e-9))/f};
 const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const sd=a=>{const m=avg(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
 function model(D,al){
-  const st=ADM.map((k,i)=>{const e=D.E[k],m=avg(e),s=sd(e),pct=m+al[i]*s,tec=pct*D.primaMS[k];
-    const e9=e.slice(0,9),pct9=avg(e9)+al[i]*sd(e9);
-    return {k,m,s,pct,tec,W:rn(tec,5),oos:rn(pct9*D.primaMS[k],5)}});
+  const st=ADM.map((k,i)=>{const g=D.G[k],m=avg(g),s=sd(g),tec=m+al[i]*s;
+    const g9=g.slice(0,9);
+    return {k,m,s,tec,W:rn(tec,5),oos:rn(avg(g9)+al[i]*sd(g9),5)}});
   const V=D.actual,W=st.map(x=>x.W);
   // Las primas propuestas son las de la C.D. 682
   const AE=[...D.cd682];
@@ -208,7 +208,7 @@ function model(D,al){
     const ga=pr=>ADM.map((k,i)=>{let lim;if(i==0)lim=0.03*fiess;else{const ing=FP[i]*ms+ms/ms25*D.anterior[i];lim=0.04*ing}
       const a=pr[i]*ms;return {adm:a,lim,ga:Math.min(a,lim)}});
     const ga_a=ga(V),ga_p=ga(AE);
-    const util=ADM.map((k,i)=>r2(st[i].m*ga_a[i].adm));
+    const util=ADM.map((k,i)=>r2(st[i].m*ms));
     const nu=ADM.map((k,i)=>ga_p[i].ga-util[i]);
     const fromADG=D.BH.map(b=>r2(b*nu[0]));
     const own=[0,nu[1],nu[3],0,0,nu[2]];
@@ -248,7 +248,7 @@ function alfaUI(){
 function optUI(){
   const o=OPT;
   $("opt").innerHTML=`<div class="optc"><div><b>ALFA por defecto</b>: ADG <b>${A(o.al[0])}</b> · Salud <b>${A(o.al[1])}</b> · SSC <b>${A(o.al[2])}</b> · Riesgos <b>${A(o.al[3])}</b></div>`+
-   `<p class="sub" style="margin:6px 0 0">Nota: el ALFA 3 suma al promedio un margen de 3 desviaciones estándar, como el estudio de la C.D. 682. Con los datos de 2015-2025 habría cubierto el gasto en los 44 casos. La prima técnica de la ADG es 0,525%, 0,005 puntos más que su prima, por la mayor variabilidad que causa la reducción del gasto en 2025. La prima de 0,520% equivale a un ALFA de 2,89 (99,81% de los casos, si el % utilizado sigue una distribución normal) y supera el gasto de todos los años analizados. Las primas propuestas son las de la C.D. 682, así que mover los ALFA solo cambia la prima técnica.`+
+   `<p class="sub" style="margin:6px 0 0">Nota: el ALFA 3 suma al promedio un margen de 3 desviaciones estándar, como el estudio de la C.D. 682. Con los datos de 2015-2025 habría cubierto el gasto en los 44 casos. La prima técnica de la ADG es 0,530%, 0,010 puntos más que su prima, por la mayor variabilidad que causa la reducción del gasto en 2025. La prima de 0,520% equivale a un ALFA de 2,80 (99,74% de los casos, si el gasto sigue una distribución normal) y supera el gasto de todos los años analizados. Las primas propuestas son las de la C.D. 682, así que mover los ALFA solo cambia la prima técnica.`+
    ` Con estas primas los deficitarios reciben <b>USD ${nf(o.def/1e6,1)} M</b> en 2026-2030 y el sobrante de la ADG en 2026 es de <b>USD ${nf(o.sob/1e6,1)} M</b>.</p>`+
    (st.a.some((v,i)=>Math.abs(v-o.al[i])>1e-9)?`<button class="pill" id="useopt" style="margin-top:8px">Volver a los ALFA por defecto</button>`:"")+`</div>`;
   $("useopt")?.addEventListener("click",()=>{st.a=[...o.al];alfaUI();draw()});
@@ -267,8 +267,8 @@ function draw(){
   $("s1n").innerHTML=`Las primas son las mismas de la C.D. 682. Total propuesto: <b>${P(m.AE.reduce((s,x)=>s+x,0))}</b> de ${P(tot)}. `+(below.length?`Por debajo de su prima técnica: ${ADM.map((k,i)=>[k,m.W[i]-m.AE[i]]).filter(x=>x[1]>1e-9).map(x=>`${NAMES[x[0]]} (${P(x[1])})`).join(" y ")}.`:`<span class="badge ok">Todas las administradoras quedan en o sobre su prima técnica.</span>`);
   const mx=Math.max(...m.V,...m.AE,...m.W);
   $("bars").innerHTML=ADM.map((k,i)=>`<div class="row"><b>${NAMES[k]}</b><div class="trk"><i style="width:${m.V[i]/mx*100}%"></i><i class="p" style="width:${Math.max(0,m.AE[i])/mx*100}%"></i><i class="t" style="width:${m.W[i]/mx*100}%"></i><em>C.D. 101: ${P(m.V[i])} · Propuesta: ${P(m.AE[i])} · Prima técnica: ${P(m.W[i])}</em></div></div>`).join("");
-  $("tp").innerHTML=`<thead><tr><th>Administradora</th><th>ALFA</th><th>% utilizado prom.</th><th>Desv. est.</th><th>C.D. 101</th><th>Técnica</th><th>Propuesta final</th><th>Propuesta − C.D. 101</th></tr></thead><tbody>`+
-   ADM.map((k,i)=>`<tr><td>${NAMES[k]}</td><td>${A(st.a[i])}</td><td>${nf(m.st[i].m*100,2)}%</td><td>${nf(m.st[i].s*100,2)}%</td><td>${P(m.V[i])}</td><td>${P(m.W[i])}</td><td><b>${P(m.AE[i])}</b></td><td class="${m.AE[i]-m.V[i]<-1e-9?"neg":m.AE[i]-m.V[i]>1e-9?"pos":""}">${P(m.AE[i]-m.V[i])}</td></tr>`).join("")+
+  $("tp").innerHTML=`<thead><tr><th>Administradora</th><th>ALFA</th><th>Gasto promedio (% de la masa salarial)</th><th>Desv. est.</th><th>C.D. 101</th><th>Técnica</th><th>Propuesta final</th><th>Propuesta − C.D. 101</th></tr></thead><tbody>`+
+   ADM.map((k,i)=>`<tr><td>${NAMES[k]}</td><td>${A(st.a[i])}</td><td>${P(m.st[i].m)}</td><td>${P(m.st[i].s)}</td><td>${P(m.V[i])}</td><td>${P(m.W[i])}</td><td><b>${P(m.AE[i])}</b></td><td class="${m.AE[i]-m.V[i]<-1e-9?"neg":m.AE[i]-m.V[i]>1e-9?"pos":""}">${P(m.AE[i]-m.V[i])}</td></tr>`).join("")+
    `<tr class="fuerte"><td>Total</td><td></td><td></td><td></td><td>${P(m.V.reduce((s,x)=>s+x,0))}</td><td>${P(tec)}</td><td>${P(m.AE.reduce((s,x)=>s+x,0))}</td><td>${P(m.AE.reduce((s,x)=>s+x,0)-m.V.reduce((s,x)=>s+x,0))}</td></tr></tbody>`;
   {const sin=ADM.map((k,i)=>[NAMES[k],m.AE[i]*D.MS[2026]-y26.ga_p[i]]).filter(x=>x[1]>5e3);
    const nota=sin.length?`<p class="sub" style="margin:8px 0 0">${sin.map(x=>x[0]).join(" y ")} supera${sin.length>1?"n":""} su tope legal (4% de los ingresos de su fondo, según el presupuesto 2025): USD ${nf(sin.reduce((t,x)=>t+x[1],0)/1e6,2)} M de 2026 queda${sin.length>1?"n":""} sin asignar.</p>`:"";
