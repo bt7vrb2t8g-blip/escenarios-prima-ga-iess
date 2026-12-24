@@ -29,6 +29,7 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 
 - % utilizado histórico de cada administradora (hojas ADG, SGSIF, SSC, SGRT, columna E), de 2015 a 2025. En 2025 es el gasto ÷ (prima C.D. 101 × masa salarial), porque los ingresos de ese año ya siguen la C.D. 682. El dato de 2026 está en el Excel como referencia, pero no entra en el cálculo.
 - Prima C.D. 101 de cada administradora (Parámetros, columna D) y prima MS (C21 de cada hoja).
+- El gasto esperado es % utilizado promedio × prima C.D. 101 × masa salarial, sin tope legal. El tope solo limita lo que recibe cada administradora.
 - ALFA de cada seguro (Parámetros, columna I "ALFA aplicado").
 - Masa salarial 2024-2030 (Parámetros, A27:B33).
 - Ingresos y gastos reales 2024-2025 (hoja Datos).

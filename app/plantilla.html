@@ -172,7 +172,7 @@ tr.def td.tot{background:#fbefc0}
 
 <h2 class="section-t">Excedente estimado</h2>
 <div class="card">
-<p class="sub">Excedente = GA con la prima propuesta − gasto esperado (% utilizado promedio × GA con la prima actual). USD millones.</p>
+<p class="sub">Excedente = GA con la prima propuesta − gasto esperado (% utilizado promedio × prima C.D. 101 × masa salarial). El tope legal limita lo que recibe cada administradora, no lo que gasta. USD millones.</p>
 <div class="scroll"><table id="te"></table></div>
 </div>
 
@@ -208,7 +208,7 @@ function model(D,al){
     const ga=pr=>ADM.map((k,i)=>{let lim;if(i==0)lim=0.03*fiess;else{const ing=FP[i]*ms+ms/ms25*D.anterior[i];lim=0.04*ing}
       const a=pr[i]*ms;return {adm:a,lim,ga:Math.min(a,lim)}});
     const ga_a=ga(V),ga_p=ga(AE);
-    const util=ADM.map((k,i)=>r2(st[i].m*ga_a[i].ga));
+    const util=ADM.map((k,i)=>r2(st[i].m*ga_a[i].adm));
     const nu=ADM.map((k,i)=>ga_p[i].ga-util[i]);
     const fromADG=D.BH.map(b=>r2(b*nu[0]));
     const own=[0,nu[1],nu[3],0,0,nu[2]];
