@@ -35,13 +35,13 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 - Porcentajes de reparto del excedente de la ADG (Resultados 1 BH121:BH126) y los ingresos base para los topes legales (Resultados 1 AQ88, AQ90:AQ92).
 - Prima total (Parámetros B4).
 
-**Primas propuestas:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo las compara con las primas técnicas calculadas con datos 2015-2025 (promedio + 2 desviaciones estándar), que quedan por debajo. La comparación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados 1 AQ91 y AQ92.
+**Primas propuestas:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo las compara con las primas técnicas calculadas con datos 2015-2025 (promedio + 3 desviaciones estándar). Quedan por debajo, salvo la de la ADG (0,525% frente a 0,520%). La comparación también está en el Excel (Resultados 1 AG69:AI74). SSC y Riesgos superan su tope legal estimado del 4%, así que una parte queda sin asignar; ese tope depende de los otros ingresos escritos en Resultados 1 AQ91 y AQ92.
 
 **Importante:** el aplicativo reproduce las fórmulas del Excel en JavaScript. Si cambias **datos** o **parámetros**, el aplicativo se actualiza solo. Si cambias la **lógica** de una fórmula (por ejemplo, cómo se reparte el excedente), también hay que ajustar `app/plantilla.html`.
 
 ## ALFA por defecto
 
-El aplicativo abre con los ALFA del Excel (Parámetros, columna I): 2 para todos. Con los datos de 2015-2025 ese margen habría cubierto el gasto en 42 de 44 casos (95,5%); las excepciones, Salud y SSC en 2025, quedan cubiertas con la prima propuesta. El ALFA solo cambia la prima técnica, no la propuesta. Con ALFA 3, la técnica de la ADG (0,525%) supera su prima (0,520%).
+El aplicativo abre con los ALFA del Excel (Parámetros, columna I): 3 para todos, como en el estudio de la C.D. 682. Con los datos de 2015-2025 ese margen habría cubierto el gasto en los 44 casos. El ALFA solo cambia la prima técnica, no la propuesta. La técnica de la ADG (0,525%) supera su prima (0,520%) por la mayor variabilidad que causa la reducción del gasto en 2025; la prima vigente equivale a un ALFA de 2,89 y supera el gasto de todos los años analizados.
 
 ## Generarlo en tu computadora (opcional)
 
