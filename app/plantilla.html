@@ -157,14 +157,14 @@ tr.def td.tot{background:#fbefc0}
 <h2 class="section-t">Validación de la prima con la masa salarial</h2>
 <div class="card">
 <h2>Gastos de administración por año (USD millones)</h2>
-<p class="sub">GA = prima × masa salarial, con el límite legal (3% del fondo IESS para la ADG y 4% del ingreso para las demás). 2024 y 2025 son años reales; 2026-2030 usa la masa salarial del estudio actuarial.</p>
+<p class="sub">GA = prima × masa salarial, con el límite legal (3% del fondo IESS para la ADG y 4% del ingreso para las demás). Masa salarial del estudio actuarial: 2024 y 2025 son valores observados, 2026 es provisional y 2027-2030 son proyectados.</p>
 <div class="scroll"><table id="tv"></table></div>
 </div>
 <div class="card" style="margin-top:16px">
 <h2>Backtesting 2024-2025: ¿habría alcanzado la prima para el gasto real?</h2>
 <div class="btx">
 <p><b>Qué se prueba:</b> si en 2024 y 2025 cada administradora hubiera recibido la prima propuesta, ¿le habría alcanzado para cubrir lo que realmente gastó?</p>
-<p><b>Cómo se lee:</b> GA asignado = prima propuesta × masa salarial real del año (con el tope legal). Holgura = GA asignado − gasto real. Si la holgura es positiva, la prima alcanza. Montos en USD millones.</p>
+<p><b>Cómo se lee:</b> GA asignado = prima propuesta × masa salarial observada del año (con el tope legal). Holgura = GA asignado − gasto real. Si la holgura es positiva, la prima alcanza. Montos en USD millones.</p>
 <p><b>Prueba exigente (columnas en gris):</b> se repite con la «Prima 2015-2023», que es la prima técnica calculada solo con los datos 2015-2023, es decir, sin conocer todavía 2024 y 2025.</p>
 </div>
 <div class="scroll"><table class="stack" id="tb"></table></div>
@@ -236,7 +236,7 @@ const nf=(x,d)=>x.toLocaleString("es-EC",{minimumFractionDigits:d,maximumFractio
 const A=x=>x.toLocaleString("es-EC",{minimumFractionDigits:1,maximumFractionDigits:2});
 const M=x=>nf(x/1e6,2);
 const P=x=>nf(x*100,3)+"%";
-const yl=y=>y<2026?y+" (real)":String(y);
+const yl=y=>y<2026?y+" (real)":y===2026?"2026 (prov.)":String(y);
 
 function alfaUI(){
   $("alfas").innerHTML=ADM.map((k,i)=>`<div class="fila"><label for="r${i}">${NAMES[k]}</label><input type="range" id="r${i}" min="0" max="4" step="0.1" value="${st.a[i]}" aria-label="ALFA ${NAMES[k]}"><input type="number" id="n${i}" min="0" max="6" step="0.1" value="${st.a[i]}" aria-label="ALFA ${NAMES[k]} (número)"></div>`).join("");
