@@ -18,7 +18,7 @@ SALIDA = RAIZ / "_site"
 
 ADM = ["ADG", "SGSIF", "SSC", "SGRT"]          # hojas de cada administradora
 FILA_PARAM = {"ADG": 9, "SGSIF": 10, "SSC": 11, "SGRT": 12}  # filas en Parámetros
-ULTIMO_ANIO = 2025                             # último año que entra en el promedio (B25 y B26 de cada hoja)
+ULTIMO_ANIO = 2025                             # último año que entra en el promedio (C25 y C26 de cada hoja)
 
 
 def num(v, donde):
@@ -48,17 +48,17 @@ def leer():
     r = hoja_resultados(wb)
     n = EXCEL.name
 
-    # % utilizado histórico de cada administradora (columna E, 2015 a ULTIMO_ANIO)
-    years, E = [], {}
+    # Gasto de cada año respecto a la masa salarial (columna G, 2015 a ULTIMO_ANIO):
+    # % utilizado × prima que rigió ese año (C.D. 101 hasta 2024, C.D. 682 desde 2025)
+    years, G = [], {}
     for a in ADM:
         ws = wb[a]
         filas = [f for f in range(5, 40) if isinstance(ws[f"A{f}"].value, int) and ws[f"A{f}"].value <= ULTIMO_ANIO]
         ys = [ws[f"A{f}"].value for f in filas]
         if not years:
             years = ys
-        E[a] = [num(ws[f"E{f}"].value, f"{n} > {a}!E{f}") for f in filas]
+        G[a] = [num(ws[f"G{f}"].value, f"{n} > {a}!G{f}") for f in filas]
 
-    prima = {a: num(wb[a]["C21"].value, f"{n} > {a}!C21") for a in ADM}
     actual = [num(p[f"D{FILA_PARAM[a]}"].value, f"{n} > Parámetros!D{FILA_PARAM[a]}") for a in ADM]
 
     # Primas de la C.D. 682: son las primas propuestas
@@ -83,7 +83,7 @@ def leer():
             gasto[str(y)] = [num(d.cell(f, 3 + 2 * i).value, f"{n} > Datos fila {f}") for i in range(4)]
 
     datos = {
-        "E": E, "years": years, "primaMS": prima, "MS": MS, "anterior": anterior,
+        "G": G, "years": years, "MS": MS, "anterior": anterior,
         "BH": BH, "actual": actual, "cd682": cd682, "gasto": gasto, "ingreso": ingreso,
         "B4": num(p["B4"].value, f"{n} > Parámetros!B4"),
     }

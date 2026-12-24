@@ -27,22 +27,22 @@ Si usas GitHub Desktop, basta con reemplazar el archivo en la carpeta `excel/` d
 
 ## Qué toma el aplicativo del Excel
 
-- % utilizado histórico de cada administradora (hojas ADG, SGSIF, SSC, SGRT, columna E), de 2015 a 2025. En 2025 es el gasto ÷ (prima C.D. 101 × masa salarial), porque los ingresos de ese año ya siguen la C.D. 682. El dato de 2026 está en el Excel como referencia, pero no entra en el cálculo.
-- Prima C.D. 101 de cada administradora (Parámetros, columna D) y prima MS (C21 de cada hoja).
-- El gasto esperado es % utilizado promedio × prima C.D. 101 × masa salarial, sin tope legal. El tope solo limita lo que recibe cada administradora.
+- Gasto histórico de cada administradora respecto a la masa salarial (hojas ADG, SGSIF, SSC, SGRT, columna G), de 2015 a 2025. Es el % utilizado (gasto ÷ ingreso del balance) × la prima que rigió ese año: C.D. 101 hasta 2024 y C.D. 682 desde 2025. El dato de 2026 está en el Excel como referencia, pero no entra en el cálculo.
+- Prima C.D. 101 de cada administradora (Parámetros, columna D), solo para comparar.
+- El gasto esperado es el promedio 2015-2025 de ese gasto (% de la masa salarial) × masa salarial, sin tope legal. El tope solo limita lo que recibe cada administradora.
 - ALFA de cada seguro (Parámetros, columna I "ALFA aplicado").
 - Masa salarial 2024-2030 (Parámetros, A27:B33).
 - Ingresos y gastos reales 2024-2025 (hoja Datos).
 - Porcentajes de reparto del excedente de la ADG (Resultados 1 BH121:BH126) y los ingresos base para los topes legales (Resultados 1 AQ88, AQ90:AQ92).
 - Prima total (Parámetros B4).
 
-**Primas propuestas:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo las compara con las primas técnicas calculadas con datos 2015-2025 (promedio + 3 desviaciones estándar). Quedan por debajo, salvo la de la ADG (0,525% frente a 0,520%). La comparación también está en el Excel (Resultados 1 AG69:AI74). Riesgos supera su tope legal del 4%, así que una pequeña parte queda sin asignar. Los topes de Salud, SSC y Riesgos usan los totales por seguro del Presupuesto Consolidado del IESS 2025, llevados a cada año con la masa salarial (Parámetros C37:C39).
+**Primas propuestas:** se toman de la C.D. 682 (Parámetros F9:F12). El aplicativo las compara con las primas técnicas calculadas con datos 2015-2025 (promedio + 3 desviaciones estándar). Quedan por debajo, salvo la de la ADG (0,530% frente a 0,520%). La comparación también está en el Excel (Resultados 1 AG69:AI74). Riesgos supera su tope legal del 4%, así que una pequeña parte queda sin asignar. Los topes de Salud, SSC y Riesgos usan los totales por seguro del Presupuesto Consolidado del IESS 2025, llevados a cada año con la masa salarial (Parámetros C37:C39).
 
 **Importante:** el aplicativo reproduce las fórmulas del Excel en JavaScript. Si cambias **datos** o **parámetros**, el aplicativo se actualiza solo. Si cambias la **lógica** de una fórmula (por ejemplo, cómo se reparte el excedente), también hay que ajustar `app/plantilla.html`.
 
 ## ALFA por defecto
 
-El aplicativo abre con los ALFA del Excel (Parámetros, columna I): 3 para todos, como en el estudio de la C.D. 682. Con los datos de 2015-2025 ese margen habría cubierto el gasto en los 44 casos. El ALFA solo cambia la prima técnica, no la propuesta. La técnica de la ADG (0,525%) supera su prima (0,520%) por la mayor variabilidad que causa la reducción del gasto en 2025; la prima vigente equivale a un ALFA de 2,89 y supera el gasto de todos los años analizados.
+El aplicativo abre con los ALFA del Excel (Parámetros, columna I): 3 para todos, como en el estudio de la C.D. 682. Con los datos de 2015-2025 ese margen habría cubierto el gasto en los 44 casos. El ALFA solo cambia la prima técnica, no la propuesta. La técnica de la ADG (0,530%) supera su prima (0,520%) por la mayor variabilidad que causa la reducción del gasto en 2025; la prima vigente equivale a un ALFA de 2,80 y supera el gasto de todos los años analizados.
 
 ## Generarlo en tu computadora (opcional)
 
